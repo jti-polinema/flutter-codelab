@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4F7DC9">
+  <title>#15 | Secure Mobile Development</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="../assets/codelab-elements/codelab-elements.css">
+</head>
+<body>
+<google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+<google-codelab codelab-gaid="G-H7507PFEJB" id="15-minggu-15-secure-mobile-development" title="#15 | Secure Mobile Development" environment="web" feedback-link="https://github.com/jti-polinema/flutter-codelab/issues">
+
+<google-codelab-step label="Welcome" duration="5">
+<p><strong>Last updated:</strong> November 30, 2026</p>
+<p><a href="index.html" lang="id">Bahasa Indonesia</a> | <a href="index-en.html" lang="en">English</a></p>
+<p>Last week, you prepared a beta release and monitored the application with Crashlytics and Analytics. A release that runs and is observable is not necessarily secure. This week, you will review the application's security systematically, perform hardening, and assess the residual risk in the final project.</p>
+<p>Security is treated as a system property rather than an add-on feature. This means security decisions must appear from the design stage, be reflected in code and configuration, be tested negatively, and be documented so they can be accounted for. This module is designed for fifth-semester students of the Applied Bachelor Program in Informatics Engineering and places security within the software engineering lifecycle, not as a last-minute check before release.</p>
+<h2 is-upgraded>Learning objectives</h2>
+<p>After completing this codelab, students are able to:</p>
+<ul>
+<li>explain the OWASP Mobile Top 10 (2024) and map its risks to the Flutter application they have built;</li>
+<li>store tokens and sensitive data using operating-system-backed secure storage;</li>
+<li>manage secrets and configuration without embedding them in source code or Git history;</li>
+<li>apply API communication security, certificate pinning, and release build hardening;</li>
+<li>conduct a privacy review, data minimization, and produce a risk register;</li>
+<li>use AI as a review assistant with documented manual verification.</li>
+</ul>
+<h2 is-upgraded>What you need</h2>
+<ul>
+<li>A Flutter final project that builds and has passing tests.</li>
+<li>Access to the source code, Android/iOS configuration, and dependency list.</li>
+<li>An inventory of API endpoints, the authentication mechanism, and data stored on the device.</li>
+<li>A device or emulator for testing your own build. Use a rooted emulator only for legitimate testing.</li>
+<li>Basic knowledge of Git, Dart null safety, and the project architecture from previous weeks.</li>
+</ul>
+<aside class="warning"><p><strong>Ethical testing boundary:</strong> test only applications and backends that you own or have written permission to test. Do not scan third-party services, do not use real personal data, and do not place production credentials in reports, logs, or conversations with AI.</p></aside>
+<aside class="special"><p><strong>AI policy:</strong> in this advanced module, AI may be used to assist with review and to design fixes. You must still read, verify, test, and explain every change. Grades are determined by the quality of reasoning and verification evidence, not by the amount of AI-generated code.</p></aside>
+</google-codelab-step>
+
+<google-codelab-step label="OWASP Mobile Top 10 and threat modeling" duration="10">
+<h2 is-upgraded>1. Why mobile security is different</h2>
+<p>A mobile application runs on a device that is not fully under the developer's control. Devices can be lost, rooted, or jailbroken; network traffic can be intercepted on public networks; and client code can be reverse engineered to understand its logic or extract embedded credentials. The underlying principle is therefore <strong>do not trust the client</strong>.</p>
+<p>The technical consequences are: authorization decisions must happen on the server, sensitive data must be stored using operating-system-managed mechanisms, and any data shipped to the device must be assumed readable by anyone with physical access.</p>
+<h2 is-upgraded>2. OWASP Mobile Top 10 (2024)</h2>
+<p>The OWASP Mobile Top 10 summarizes the most relevant risk categories for mobile applications. It is not a checklist that guarantees security, but a framework to guide analysis.</p>
+<table>
+<thead>
+<tr><th>Code</th><th>Risk</th><th>Relevance to Flutter applications</th></tr>
+</thead>
+<tbody>
+<tr><td>M1</td><td>Improper Credential Usage</td><td>Embedded tokens or API keys, insecure storage, or credentials written to logs.</td></tr>
+<tr><td>M2</td><td>Inadequate Supply Chain Security</td><td>Outdated, unverified dependencies from unclear sources.</td></tr>
+<tr><td>M3</td><td>Insecure Authentication/Authorization</td><td>Client-only access checks, IDOR, weak session validation.</td></tr>
+<tr><td>M4</td><td>Insufficient Input/Output Validation</td><td>Unvalidated input on the server and over-trusted external data.</td></tr>
+<tr><td>M5</td><td>Insecure Communication</td><td>HTTP without TLS, disabled certificate validation, weak TLS configuration.</td></tr>
+<tr><td>M6</td><td>Inadequate Privacy Controls</td><td>Excessive collection, sensitive logs/analytics, unlimited retention.</td></tr>
+<tr><td>M7</td><td>Insufficient Binary Protections</td><td>Unobfuscated release that is easy to inspect and modify.</td></tr>
+<tr><td>M8</td><td>Security Misconfiguration</td><td>Debug enabled, excess permissions, exported components, open backup.</td></tr>
+<tr><td>M9</td><td>Insecure Data Storage</td><td>Tokens or personal data in SharedPreferences, plain files, or cache.</td></tr>
+<tr><td>M10</td><td>Insufficient Cryptography</td><td>Home-made cryptography, hardcoded keys, inappropriate encryption modes.</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>3. Simple threat modeling</h2>
+<p>A good threat model is concise but connects assets, threats, and controls. Use the following four questions:</p>
+<ol>
+<li><strong>What are we protecting?</strong> Identify tokens, personal data, valuable actions, and institutional reputation.</li>
+<li><strong>Who might misuse it?</strong> Malicious users, attackers with physical access, or third parties in the supply chain.</li>
+<li><strong>What are the attack paths?</strong> Storage, network, logs, clipboard, backup, build, and API.</li>
+<li><strong>What controls are available?</strong> Secure storage, TLS/pinning, server authorization, data minimization, and hardening.</li>
+</ol>
+<p>Prioritize risks using a combination of <em>likelihood</em> and <em>impact</em>. High-impact, easily triggered risks should be handled first, while low risks may be accepted with documented justification.</p>
+<aside class="special"><p><strong>Exercise:</strong> create a table with at least five assets in your application, the relevant threats, existing controls, and the initial risk level. Save it as the basis for <code>docs/threat-model.md</code>.</p></aside>
+</google-codelab-step>
+
+<google-codelab-step label="Secure storage and credential management" duration="12">
+<h2 is-upgraded>1. Storage anti-patterns</h2>
+<p>Convenient storage is not necessarily secure. <code>SharedPreferences</code>, JSON files, and ordinary caches store data in a form that is readable on a rooted device or through unprotected backups. The following must not be stored there: access tokens, refresh tokens, API keys, session cookies, and sensitive personal data.</p>
+<table>
+<thead>
+<tr><th>Mechanism</th><th>Suitable for</th><th>Not suitable for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SharedPreferences</code></td><td>Non-sensitive preferences, onboarding state</td><td>Tokens, credentials, personal data</td></tr>
+<tr><td>JSON files / cache</td><td>Public data that can be reconstructed</td><td>Secrets and personal data</td></tr>
+<tr><td>Secure storage</td><td>Tokens, keys, small sensitive values</td><td>Large datasets or media files</td></tr>
+<tr><td>Backend</td><td>Secrets that must never reach the client</td><td>Data required for offline use</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>2. Using flutter_secure_storage</h2>
+<p><code>flutter_secure_storage</code> uses the Android Keystore and the iOS Keychain to protect stored values. Wrap access in a single abstraction so it is testable, replaceable, and not scattered throughout the codebase.</p>
+<pre><code language="dart" class="language-dart">import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class TokenStore {
+  TokenStore(this._storage);
+
+  final FlutterSecureStorage _storage;
+
+  static const _accessKey = 'access_token';
+  static const _refreshKey = 'refresh_token';
+
+  Future&lt;void&gt; save(String access, String refresh) async {
+    await _storage.write(key: _accessKey, value: access);
+    await _storage.write(key: _refreshKey, value: refresh);
+  }
+
+  Future&lt;String?&gt; readAccess() =&gt; _storage.read(key: _accessKey);
+
+  Future&lt;void&gt; clear() async {
+    await _storage.delete(key: _accessKey);
+    await _storage.delete(key: _refreshKey);
+  }
+}</code></pre>
+<p>Initialization can use platform-appropriate options. Check the documentation for the package version you use, because option names may change between versions.</p>
+<pre><code language="dart" class="language-dart">const storage = FlutterSecureStorage(
+  aOptions: AndroidOptions(encryptedSharedPreferences: true),
+);</code></pre>
+<aside class="warning"><p><strong>Caution:</strong> secure storage protects data at rest, but not data in memory or data sent to logs. Ensure tokens are never printed, copied to the clipboard, or shown in error messages.</p></aside>
+<h2 is-upgraded>3. Demo: observing storage in a debug build</h2>
+<p>The following demo is led by the lecturer and repeated by students on their own application. Its purpose is to show that data in ordinary storage can be read while the build is still <em>debuggable</em>. The <code>run-as</code> command only works on debug builds of your own application.</p>
+<pre><code language="bash" class="language-bash"># List preference files owned by your debug application
+adb shell run-as com.example.app ls shared_prefs
+
+# Print a file to prove its values are readable
+adb shell run-as com.example.app cat shared_prefs/FlutterSharedPreferences.xml</code></pre>
+<p>Compare the result with a value stored through secure storage: it no longer appears as plain text in the preference file. File names and locations may differ depending on the plugin version and storage mechanism, so always start by inventorying the directory contents. Record this difference as evidence in the review report, and delete the test data after the demo.</p>
+<aside class="warning"><p><strong>Ethics:</strong> never run these commands against someone else's application. The demonstration is only legitimate on an application and device/emulator you control.</p></aside>
+<h2 is-upgraded>4. Token lifecycle</h2>
+<p>Secure storage must be paired with a lifecycle strategy. Access tokens should be short-lived, while refresh tokens are stored protected, rotated by the server, and revoked on logout or device change.</p>
+<pre><code language="text" class="language-text">Login → access token (short) + refresh token (protected)
+     → API call with access token
+     → 401 → refresh → new token
+     → logout / new device → revoke &amp; delete locally</code></pre>
+<ul>
+<li>Never put tokens in URLs, query strings, or log messages.</li>
+<li>Clear local tokens on logout, password change, or an unrecoverable refresh failure.</li>
+<li>Test expired tokens, failed refresh, and access denial, not just the happy path.</li>
+<li>Synchronize revocation with the backend; deleting a token on the client does not invalidate the server session.</li>
+</ul>
+</google-codelab-step>
+
+<google-codelab-step label="Secrets and configuration management" duration="10">
+<h2 is-upgraded>1. Secrets are not ordinary configuration</h2>
+<p><em>Secrets</em> are values that, if leaked, grant unauthorized access, such as sensitive-scope API keys, database passwords, or signing private keys. Such values must not be in the repository, including in deleted commits that remain in history.</p>
+<table>
+<thead>
+<tr><th>Storage location</th><th>Assessment</th><th>Note</th></tr>
+</thead>
+<tbody>
+<tr><td>Hardcoded in Dart</td><td>Insecure</td><td>Can be extracted from the binary.</td></tr>
+<tr><td>Committed <code>.env</code></td><td>Insecure</td><td>Git history still retains the value.</td></tr>
+<tr><td><code>--dart-define</code></td><td>Configuration</td><td>Compiled into the app; not a secret store.</td></tr>
+<tr><td>CI/CD secret</td><td>Good for builds</td><td>Never print the value in pipeline logs.</td></tr>
+<tr><td>Backend secret manager</td><td>Most secure</td><td>Keys never reach the client.</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>2. Explicit configuration</h2>
+<p>Separate configuration per environment and supply values at build time. The following example stores a base URL as configuration rather than a secret:</p>
+<pre><code language="dart" class="language-dart">const apiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'https://staging.example.ac.id',
+);</code></pre>
+<pre><code language="bash" class="language-bash">flutter run --dart-define=API_BASE_URL=https://staging.example.ac.id
+flutter build appbundle --release \
+  --dart-define=API_BASE_URL=https://api.example.ac.id</code></pre>
+<aside class="warning"><p><strong>Important limit:</strong> <code>--dart-define</code> values are compiled into the app and can be extracted. Never treat them as a place to store secret API keys. For sensitive keys, use a backend proxy, short-lived tokens, and scoped credentials.</p></aside>
+<h2 is-upgraded>3. Repository hygiene</h2>
+<ul>
+<li>Add local configuration files and keystores to <code>.gitignore</code>.</li>
+<li>Use secret scanning on the repository and in the CI pipeline.</li>
+<li>If a secret is committed accidentally, assume it is leaked: rotate the value, not just delete the commit.</li>
+<li>Restrict secret access to the pipelines and environments that need it.</li>
+<li>Document variable names and how to obtain them without writing the values.</li>
+</ul>
+</google-codelab-step>
+
+<google-codelab-step label="API security and certificate pinning" duration="15">
+<h2 is-upgraded>1. Communication security</h2>
+<p>All communication carrying user data must use HTTPS/TLS. Ensure cleartext traffic is rejected, certificate validation remains enabled, and the platform network configuration does not open unnecessary exceptions. On Android, a <em>network security config</em> can restrict trusted domains and CAs.</p>
+<pre><code language="xml" class="language-xml">&lt;application
+    android:allowBackup="false"
+    android:usesCleartextTraffic="false"
+    android:networkSecurityConfig="@xml/network_security_config"&gt;
+&lt;/application&gt;</code></pre>
+<h2 is-upgraded>2. Certificate pinning with Dio</h2>
+<p>Certificate pinning restricts the certificates or CAs the application accepts, making man-in-the-middle attacks with forged certificates harder. Pinning is not a substitute for correct TLS or server authorization; it is defense in depth.</p>
+<pre><code language="dart" class="language-dart">import 'dart:io';
+import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+
+Dio buildPinnedDio(List&lt;int&gt; pinnedCaBytes) {
+  final context = SecurityContext(withTrustedRoots: false)
+    ..setTrustedCertificatesBytes(pinnedCaBytes);
+
+  return Dio()
+    ..httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        final client = HttpClient(context: context);
+        client.badCertificateCallback = (_, __, ___) =&gt; false;
+        return client;
+      },
+    );
+}</code></pre>
+<pre><code language="dart" class="language-dart">final pinnedCaBytes =
+    (await rootBundle.load('assets/certs/api_ca.pem'))
+        .buffer
+        .asUint8List();
+
+final dio = buildPinnedDio(pinnedCaBytes);</code></pre>
+<ul>
+<li>Store the pinned certificate/CA as an asset and update it through a controlled process.</li>
+<li>Provide a <em>backup pin</em> and a rotation plan before the primary certificate expires.</li>
+<li>Test the failure path: unknown certificates must be rejected, not accepted with a warning.</li>
+<li>Do not pin third-party domains you do not control.</li>
+<li>A <code>badCertificateCallback</code> that always returns <code>true</code> nullifies TLS.</li>
+</ul>
+<aside class="warning"><p><strong>Operational risk:</strong> pinning without a rotation plan can lock every user out when the certificate changes. Document validity, ownership, and the update procedure.</p></aside>
+<h2 is-upgraded>3. Server-side authorization and validation</h2>
+<p>The most common API vulnerability is not broken cryptography but missing authorization. Every request must be checked against the user's identity and permissions, including access to specific objects (<em>Insecure Direct Object Reference</em>).</p>
+<ul>
+<li>Validate input on the server; client validation is for user experience only.</li>
+<li>Apply rate limiting, audit logging, and least privilege.</li>
+<li>Do not rely on hard-to-guess IDs, hidden buttons, or obfuscation as security controls.</li>
+<li>Return error messages that do not leak internal details.</li>
+</ul>
+</google-codelab-step>
+
+<google-codelab-step label="Build hardening and supply chain" duration="12">
+<h2 is-upgraded>1. Obfuscation and release artifacts</h2>
+<p>Release builds should be prepared so they are harder to analyze and modify. Flutter provides obfuscation and debug-information splitting to reduce easily readable symbols.</p>
+<pre><code language="bash" class="language-bash">flutter build appbundle --release \
+  --obfuscate \
+  --split-debug-info=build/symbols
+
+flutter build apk --release \
+  --obfuscate \
+  --split-debug-info=build/symbols</code></pre>
+<ul>
+<li>Keep the symbol directory to symbolicate production stack traces.</li>
+<li>Obfuscation makes symbols harder to read, but it is not encryption and not a substitute for other controls.</li>
+<li>Re-test the release build after obfuscation to ensure no feature is broken.</li>
+<li>Android also applies R8/ProGuard to Java/Kotlin code; review the required rules.</li>
+<li>Do not sign a distributed build with a test key.</li>
+</ul>
+<h2 is-upgraded>2. Android configuration to review</h2>
+<ul>
+<li><code>android:debuggable</code> is disabled in release builds.</li>
+<li><code>android:allowBackup</code> is disabled or restricted with backup rules that exclude sensitive data.</li>
+<li>Requested permissions match feature needs and are explained to users.</li>
+<li><code>exported</code> components are reviewed; do not expose components unnecessarily.</li>
+<li>Network configuration does not allow cleartext or untrusted CAs.</li>
+</ul>
+<h2 is-upgraded>3. Dependencies and the supply chain</h2>
+<p>Dependencies are part of the attack surface. Unmaintained packages, outdated versions, or unclear sources can bring risk to the application and its users.</p>
+<pre><code language="bash" class="language-bash">flutter pub outdated
+flutter pub deps --style=compact</code></pre>
+<ul>
+<li>Pin dependency versions and review changes when upgrading.</li>
+<li>Check licenses, maintenance level, and package provenance.</li>
+<li>Avoid unmaintained packages for security-critical functions.</li>
+<li>Integrate dependency audits into the CI pipeline so they are continuous.</li>
+<li>Document decisions to replace or retain dependencies and the reasons.</li>
+</ul>
+<aside class="special"><p><strong>Optional tool:</strong> you may scan your own APK with MobSF to obtain a static overview of permissions, components, and sensitive strings. Treat the results as analysis input, not an automatic verdict.</p></aside>
+</google-codelab-step>
+
+<google-codelab-step label="Privacy, data minimization, and compliance" duration="10">
+<h2 is-upgraded>1. Privacy principles</h2>
+<p>Privacy concerns the personal data collected, used, stored, and shared. The core principle is <em>data minimization</em>: collect only what is truly needed for functions explained to users, retain it only as long as necessary, and delete it securely.</p>
+<ul>
+<li><strong>Purpose limitation:</strong> data is collected for clear and legitimate purposes.</li>
+<li><strong>Transparency:</strong> users understand what data is collected and why.</li>
+<li><strong>Consent:</strong> appropriate to the context and applicable policy.</li>
+<li><strong>Retention:</strong> data is not kept longer than necessary.</li>
+<li><strong>Security:</strong> data is protected with controls matching its sensitivity.</li>
+</ul>
+<p>In Indonesia, Law No. 27/2022 on Personal Data Protection sets obligations for data controllers and processors. Align application practice with those provisions and institutional policy.</p>
+<h2 is-upgraded>2. Data classification</h2>
+<table>
+<thead>
+<tr><th>Classification</th><th>Example</th><th>Treatment</th></tr>
+</thead>
+<tbody>
+<tr><td>Public</td><td>Catalog, announcements</td><td>Normal caching is acceptable.</td></tr>
+<tr><td>Internal</td><td>Non-sensitive preferences</td><td>Limited local storage.</td></tr>
+<tr><td>Confidential</td><td>Transaction history, academic data</td><td>Encrypted, strict access, clear retention.</td></tr>
+<tr><td>Restricted</td><td>Tokens, health data, credentials</td><td>Secure storage, short retention, access auditing.</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>3. Logs, screenshots, and clipboard</h2>
+<p>Leaks often occur through channels that seem trivial. Debug logs, screenshots, notifications, and the clipboard can contain data that should never be visible.</p>
+<pre><code language="dart" class="language-dart">import 'dart:developer' as developer;
+import 'package:flutter/foundation.dart';
+
+void logEvent(String event) {
+  if (kDebugMode) {
+    developer.log(event, name: 'app.debug');
+  }
+}</code></pre>
+<ul>
+<li>Never log tokens, passwords, personal payloads, or signed URLs.</li>
+<li>Disable verbose logging in release builds.</li>
+<li>Use <code>FLAG_SECURE</code> on Android or an equivalent control for sensitive screens.</li>
+<li>Restrict clipboard use and clear sensitive values after use.</li>
+<li>Redact data before sharing logs or screenshots with anyone, including AI.</li>
+</ul>
+<aside class="warning"><p><strong>Do not collect "just in case".</strong> Unnecessary data adds risk, compliance cost, and operational burden without clear benefit.</p></aside>
+</google-codelab-step>
+
+<google-codelab-step label="Practice: security review and hardening" duration="20">
+<h2 is-upgraded>1. Review workflow</h2>
+<ol>
+<li><strong>Inventory:</strong> list assets, endpoints, stored data, and permissions.</li>
+<li><strong>Static review:</strong> inspect code, platform configuration, manifest, and dependencies.</li>
+<li><strong>Dynamic testing:</strong> run your own build and observe storage, network, and log behavior.</li>
+<li><strong>Record findings:</strong> include evidence, reproduction steps, impact, and risk level.</li>
+<li><strong>Harden:</strong> fix high-priority findings first.</li>
+<li><strong>Re-test:</strong> run regression checks and ensure fixes introduce no new problems.</li>
+<li><strong>Update the risk register:</strong> record status, residual risk, and risk-acceptance decisions.</li>
+</ol>
+<h2 is-upgraded>2. Initial checks you can perform</h2>
+<pre><code language="bash" class="language-bash">flutter analyze --fatal-infos
+flutter test
+
+# Look for indications of sensitive values in code (review results manually)
+grep -RIn --exclude-dir=build --exclude-dir=.dart_tool \
+  -E "(api[_-]?key|secret|password|token)" lib
+
+# Inspect your own release APK
+unzip -l build/app/outputs/flutter-apk/app-release.apk</code></pre>
+<p>Search results may be false positives, such as variable names or documentation. Every finding must be verified in its actual code context before being included in the report.</p>
+<h2 is-upgraded>3. Finding format</h2>
+<table>
+<thead>
+<tr><th>Field</th><th>Content</th></tr>
+</thead>
+<tbody>
+<tr><td>ID</td><td><code>SEC-001</code></td></tr>
+<tr><td>Finding</td><td>Token stored in <code>SharedPreferences</code>.</td></tr>
+<tr><td>Evidence</td><td>File location, redacted value, reproduction steps.</td></tr>
+<tr><td>Impact</td><td>Session theft on a rooted device.</td></tr>
+<tr><td>Likelihood</td><td>Medium.</td></tr>
+<tr><td>Severity</td><td>High.</td></tr>
+<tr><td>Mitigation</td><td>Move to secure storage, rotate tokens, re-test.</td></tr>
+<tr><td>Status</td><td>Open / fixed / accepted.</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>4. Practice deliverables</h2>
+<pre><code language="text" class="language-text">15-week-15-secure-mobile-development/
+├── README.md
+├── docs/
+│   ├── threat-model.md
+│   ├── security-review.md
+│   └── risk-register.md
+└── screenshots/</code></pre>
+<ul>
+<li>Make at least three real fixes in code or configuration.</li>
+<li>Provide before/after evidence and a verification method for each fix.</li>
+<li>If a risk is accepted, explain the justification explicitly.</li>
+<li>Do not include tokens, credentials, or personal data in documents and screenshots.</li>
+</ul>
+</google-codelab-step>
+
+<google-codelab-step label="AI Challenge: security review with verification" duration="10">
+<h2 is-upgraded>AI Prompt Challenge</h2>
+<p>Use AI to perform an initial review of a redacted code excerpt. The goal is not a final answer, but hypotheses you can test.</p>
+<pre><code language="text" class="language-text">Role: mobile application security reviewer.
+Context: Flutter app, JWT authentication, Dio, local storage.
+Task: map the following code excerpt to the OWASP Mobile Top 10 (2024).
+For each finding, provide: category, rationale, impact, evidence to inspect,
+and verification steps. Mark uncertainty. Do not invent APIs or package behavior.
+
+Code (redacted):
+[INSERT_RELEVANT_EXCERPT]</code></pre>
+<aside class="warning"><p><strong>Before sending the prompt:</strong> remove tokens, credentials, personal data, private URLs, and usernames. Do not upload the entire repository if only one file is relevant. Re-check your class AI policy.</p></aside>
+<h2 is-upgraded>AI Verification Checklist</h2>
+<ul>
+<li>Does the finding refer to code that actually exists in the current version?</li>
+<li>Are there false positives caused by incomplete context?</li>
+<li>Are there false negatives the AI did not mention?</li>
+<li>Do the recommendations still apply to the package version in use?</li>
+<li>Could the fix introduce new risks?</li>
+<li>Is there a test, reproduction evidence, or official documentation to support it?</li>
+</ul>
+<h2 is-upgraded>Refactoring Challenge</h2>
+<ol>
+<li>Choose one high-priority finding from the AI review that you have verified.</li>
+<li>Refactor the code: fix storage, log redaction, or network configuration.</li>
+<li>Add a test or verification evidence showing the fix works.</li>
+<li>Document the prompt, redacted context, AI findings, your corrections, and the final decision rationale.</li>
+</ol>
+</google-codelab-step>
+
+<google-codelab-step label="Security testing and verification" duration="10">
+<h2 is-upgraded>1. Testable design</h2>
+<p>Security that cannot be tested is hard to account for. Separate storage and session access into abstractions so they can be replaced with fake implementations in tests.</p>
+<pre><code language="dart" class="language-dart">abstract interface class TokenStore {
+  Future&lt;void&gt; save(String access, String refresh);
+  Future&lt;String?&gt; readAccess();
+  Future&lt;void&gt; clear();
+}</code></pre>
+<pre><code language="dart" class="language-dart">class FakeTokenStore implements TokenStore {
+  String? _access;
+
+  @override
+  Future&lt;void&gt; save(String access, String refresh) async {
+    _access = access;
+  }
+
+  @override
+  Future&lt;String?&gt; readAccess() async =&gt; _access;
+
+  @override
+  Future&lt;void&gt; clear() async {
+    _access = null;
+  }
+}</code></pre>
+<h2 is-upgraded>2. Test scenarios</h2>
+<ul>
+<li><strong>Unit tests:</strong> storage logic, token clearing, and error handling.</li>
+<li><strong>Widget tests:</strong> login state, expired sessions, and access denial.</li>
+<li><strong>Integration tests:</strong> refresh flows, logout, and pinning failure on a test build.</li>
+<li><strong>Negative tests:</strong> invalid input, accessing another user's object, revoked tokens, and 401/403 responses.</li>
+<li><strong>Regression:</strong> ensure hardening does not break main application flows.</li>
+</ul>
+<pre><code language="dart" class="language-dart">test('logout clears tokens', () async {
+  final store = FakeTokenStore();
+  await store.save('access', 'refresh');
+  await store.clear();
+  expect(await store.readAccess(), isNull);
+});</code></pre>
+<aside class="special"><p><strong>Note:</strong> unit tests do not prove device security. Test secure storage and pinning on a legitimate device/emulator, and never use production credentials in automated tests.</p></aside>
+</google-codelab-step>
+
+<google-codelab-step label="Assignment, reflection, and references" duration="10">
+<h2 is-upgraded>Week 15 assignment</h2>
+<p>In the portfolio repository, create the folder <code>15-week-15-secure-mobile-development/</code> with the following contents:</p>
+<ol>
+<li><code>README.md</code> describing objectives, scope, and result summary.</li>
+<li><code>docs/threat-model.md</code> with assets, threats, controls, and initial risk levels.</li>
+<li><code>docs/security-review.md</code> with findings, evidence, impact, mitigation, and status.</li>
+<li><code>docs/risk-register.md</code> with residual risks and risk-acceptance decisions.</li>
+<li>Real hardening in code: secure storage, secrets management, log redaction, and build/network configuration.</li>
+<li>Tests or verification evidence for each high-priority fix.</li>
+<li><code>screenshots/</code> with redacted evidence.</li>
+</ol>
+<p>If a service or device is unavailable, document the alternative used and its limitations. Do not fabricate testing evidence.</p>
+<h2 is-upgraded>Mini Project / Industry Challenge</h2>
+<p>As an open-ended challenge, choose a scenario that resembles real work, such as a campus application, a laboratory inventory, or health monitoring. Prepare a security review for that scenario with the following constraints:</p>
+<ul>
+<li>identify the three most critical assets and the relevant threats;</li>
+<li>select two controls that must be implemented and two risks that are consciously accepted;</li>
+<li>propose a verification plan that can be executed within one sprint;</li>
+<li>explain the trade-offs among security, usability, and the development schedule.</li>
+</ul>
+<p>The final decision and its justification are part of the assessment, not merely a list of recommendations.</p>
+<h2 is-upgraded>Assessment rubric</h2>
+<table>
+<thead>
+<tr><th>Component</th><th>Indicator</th><th>Weight</th></tr>
+</thead>
+<tbody>
+<tr><td>Risk analysis</td><td>Relevant, complete threat model connected to real assets.</td><td>25%</td></tr>
+<tr><td>Finding quality</td><td>Clear evidence, impact, and reproduction steps.</td><td>25%</td></tr>
+<tr><td>Hardening</td><td>Correct, safe, and tested fixes.</td><td>25%</td></tr>
+<tr><td>Testing and verification</td><td>Adequate negative and regression tests.</td><td>15%</td></tr>
+<tr><td>Documentation and reflection</td><td>Technical decisions explained critically.</td><td>10%</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>Reflection</h2>
+<ul>
+<li>Which security risk has the greatest impact on your application, and why?</li>
+<li>Which control failed or is missing, and how did you prioritize the fix?</li>
+<li>Which part of the AI output did you reject after verification, and why?</li>
+<li>Which residual risk did you accept, and with what justification?</li>
+</ul>
+<h2 is-upgraded>Supporting references</h2>
+<ul>
+<li><a href="../00-slides/Week_15_Secure_Mobile_Development_Inter.html" target="_blank">Week 15 slides: Secure Mobile Development (English)</a></li>
+<li><a href="https://owasp.org/www-project-mobile-top-10/" target="_blank">OWASP Mobile Top 10</a></li>
+<li><a href="https://mas.owasp.org/MASVS/" target="_blank">OWASP Mobile Application Security Verification Standard (MASVS)</a></li>
+<li><a href="https://mas.owasp.org/MASTG/" target="_blank">OWASP Mobile Application Security Testing Guide (MASTG)</a></li>
+<li><a href="https://docs.flutter.dev/security" target="_blank">Flutter: Security</a></li>
+<li><a href="https://pub.dev/packages/flutter_secure_storage" target="_blank">flutter_secure_storage</a></li>
+<li><a href="https://developer.android.com/privacy-and-security/security-config" target="_blank">Android: Network security configuration</a></li>
+<li><a href="https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022" target="_blank">Law No. 27/2022 on Personal Data Protection (Indonesia)</a></li>
+<li><a href="https://github.com/MobSF/Mobile-Security-Framework-MobSF" target="_blank">MobSF: Mobile Security Framework</a></li>
+</ul>
+</google-codelab-step>
+
+</google-codelab>
+<script src="../assets/codelab-elements/native-shim.js"></script>
+<script src="../assets/codelab-elements/custom-elements.min.js"></script>
+<script src="../assets/codelab-elements/prettify.js"></script>
+<script src="../assets/codelab-elements/codelab-elements.js"></script>
+<script src="//support.google.com/inapp/api.js"></script>
+</body>
+</html>

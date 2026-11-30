@@ -1,536 +1,500 @@
-
 <!doctype html>
-
-<html>
+<html lang="id">
 <head>
-  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
-  <meta name="theme-color" content="#4F7DC9">
   <meta charset="UTF-8">
-  <title>#13 | Persistensi Data</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4F7DC9">
+  <title>#15 | Secure Mobile Development</title>
   <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
   <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
   <link rel="stylesheet" href="../assets/codelab-elements/codelab-elements.css">
-  <style>
-    .success {
-      color: #1e8e3e;
-    }
-    .error {
-      color: red;
-    }
-  </style>
 </head>
 <body>
-  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
-  <google-codelab codelab-gaid="G-H7507PFEJB"
-                  id="13-data-persistence"
-                  title="#13 | Persistensi Data"
-                  environment="web"
-                  feedback-link="https://github.com/jti-polinema/flutter-codelab/issues">
-    
-      <google-codelab-step label="Persistensi Data" duration="0">
-        <p><strong>Terakhir diperbarui:</strong> 17 November 2025</p>
-<p><strong>Penulis:</strong> Habibie Ed Dien</p>
-<p>Pada codelab ini, Anda akan mempelajari tentang persistensi data di Flutter beserta contoh penggunaannya. Cara kerja, manfaat, dan cara mengelola data JSON lebih lanjut.</p>
-<p>Video berikut menjelaskan tentang persistensi data menggunakan <em>Shared Preferences</em>. Silakan simak dan pahami!</p>
-<iframe class="youtube-video" src="https://www.youtube.com/embed/sa_U0jffQII?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-<h2 is-upgraded><strong>Tujuan Praktikum</strong></h2>
-<p>Setelah menyelesaikan codelab ini Anda akan mampu untuk:</p>
+<google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+<google-codelab codelab-gaid="G-H7507PFEJB" id="15-minggu-15-secure-mobile-development" title="#15 | Secure Mobile Development" environment="web" feedback-link="https://github.com/jti-polinema/flutter-codelab/issues">
+
+<google-codelab-step label="Selamat datang" duration="5">
+<p><strong>Terakhir diperbarui:</strong> 30 November 2026</p>
+<p><a href="index.html" lang="id">Bahasa Indonesia</a> | <a href="index-en.html" lang="en">English</a></p>
+<p>Pada minggu sebelumnya, Anda menyiapkan rilis beta dan memantau aplikasi melalui Crashlytics serta Analytics. Rilis yang berjalan dan terpantau belum tentu aman. Pada minggu ini, Anda akan meninjau keamanan aplikasi secara sistematis, melakukan <em>hardening</em>, dan menilai risiko yang tersisa pada final project.</p>
+<p>Keamanan diposisikan sebagai properti sistem, bukan fitur tambahan. Artinya, keputusan keamanan harus muncul sejak perancangan, tercermin pada kode dan konfigurasi, diuji secara negatif, serta didokumentasikan agar dapat dipertanggungjawabkan. Modul ini dirancang untuk mahasiswa semester lima Program Studi Sarjana Terapan Teknik Informatika dan menempatkan keamanan dalam siklus rekayasa perangkat lunak, bukan sebagai pemeriksaan menjelang rilis.</p>
+<h2 is-upgraded>Tujuan pembelajaran</h2>
+<p>Setelah menyelesaikan codelab ini, mahasiswa mampu:</p>
 <ul>
-<li>Mengonversi model Dart ke JSON</li>
-<li>Menangani skema JSON yang tidak kompatibel dengan model</li>
-<li>Menangani error JSON</li>
-<li>Menyimpan data sederhana dengan SharedPreferences</li>
-<li>Mengakses filesystem dengan plugin <code>path_provider</code></li>
-<li>Mengakses filesystem dengan direktori</li>
-<li>Menggunakan secure storage untuk menyimpan data</li>
+<li>menjelaskan OWASP Mobile Top 10 (2024) dan memetakan risikonya pada aplikasi Flutter yang telah dibangun;</li>
+<li>menyimpan token dan data sensitif menggunakan <em>secure storage</em> yang disediakan sistem operasi;</li>
+<li>mengelola <em>secrets</em> dan konfigurasi tanpa menanamkannya di kode sumber atau riwayat Git;</li>
+<li>menerapkan keamanan komunikasi API, <em>certificate pinning</em>, dan <em>hardening</em> build release;</li>
+<li>melakukan <em>privacy review</em>, <em>data minimization</em>, dan menyusun <em>risk register</em>;</li>
+<li>menggunakan AI sebagai asisten review dengan verifikasi manual yang terdokumentasi.</li>
 </ul>
-<aside class="special"><p><strong>Catatan:</strong> Materi ini diadaptasi dari Buku &#34;Flutter Cookbook, 100+ step-by-step recipes for building cross-platform, professional grade apps with Flutter 3.10.x and Dart 3.x - Second Edition&#34; oleh Simone Alessandria (2023).</p>
-</aside>
-<h2 is-upgraded><strong>Sumber Daya yang Dibutuhkan</strong></h2>
-<p>Berikut merupakan sumber daya yang diperlukan untuk menyelesaikan praktikum ini:</p>
+<h2 is-upgraded>Persiapan</h2>
 <ul>
-<li>PC atau Laptop dengan spesifikasi minimum RAM 8GB Processor Core i3</li>
-<li>Koneksi internet minimal kecepatan 5 Mbps</li>
-<li>Chrome Browser</li>
-<li>Perangkat mobile (Android/iOS)</li>
+<li>Project Flutter final project yang dapat dibangun dan memiliki test yang lulus.</li>
+<li>Akses ke kode sumber, konfigurasi Android/iOS, dan daftar dependensi.</li>
+<li>Daftar endpoint API, mekanisme autentikasi, serta data yang disimpan di perangkat.</li>
+<li>Perangkat atau emulator untuk menguji build sendiri. Emulator yang di-<em>root</em> hanya digunakan untuk pengujian yang sah.</li>
+<li>Pengetahuan dasar Git, Dart null safety, serta arsitektur project dari minggu sebelumnya.</li>
 </ul>
-<h2 is-upgraded><strong>Pengetahuan yang Anda harus Miliki</strong></h2>
-<ul>
-<li>Algoritma dan Pemrograman Dasar</li>
-<li>Pemrograman Berorientasi Objek</li>
-<li>Bahasa Pemrograman Dart Dasar</li>
-<li>Teknik Dasar Pemrograman Asynchronous</li>
-</ul>
+<aside class="warning"><p><strong>Batas etika pengujian:</strong> lakukan pengujian hanya pada aplikasi dan backend milik Anda atau yang Anda memiliki izin tertulis untuk menguji. Jangan memindai layanan pihak lain, jangan memakai data pribadi asli, dan jangan memasukkan kredensial produksi ke dalam laporan, log, atau percakapan dengan AI.</p></aside>
+<aside class="special"><p><strong>Kebijakan penggunaan AI:</strong> pada materi lanjutan ini, AI boleh digunakan untuk membantu review dan merancang perbaikan. Anda tetap wajib membaca, memverifikasi, menguji, dan menjelaskan setiap perubahan. Nilai tidak ditentukan oleh banyaknya kode yang dihasilkan AI, melainkan oleh kualitas penalaran dan bukti verifikasi.</p></aside>
+</google-codelab-step>
 
+<google-codelab-step label="OWASP Mobile Top 10 dan threat modeling" duration="10">
+<h2 is-upgraded>1. Mengapa keamanan mobile berbeda</h2>
+<p>Aplikasi mobile berjalan pada perangkat yang tidak sepenuhnya berada dalam kendali pengembang. Perangkat dapat hilang, di-<em>root</em>, atau di-<em>jailbreak</em>; lalu lintas jaringan dapat disadap pada jaringan publik; dan kode klien dapat dibongkar untuk memahami logika maupun mengambil kredensial yang tertanam. Oleh karena itu, prinsip dasarnya adalah <strong>jangan mempercayai klien</strong>.</p>
+<p>Konsekuensi teknisnya: keputusan otorisasi harus dilakukan di server, data sensitif harus disimpan dengan mekanisme yang dikelola sistem operasi, dan setiap data yang dikirim ke perangkat harus dianggap dapat dibaca oleh pihak yang memiliki akses fisik.</p>
+<h2 is-upgraded>2. OWASP Mobile Top 10 (2024)</h2>
+<p>OWASP Mobile Top 10 merangkum kategori risiko yang paling relevan pada aplikasi mobile. Kategori ini bukan daftar centang yang menjamin keamanan, melainkan kerangka untuk mengarahkan analisis.</p>
+<table>
+<thead>
+<tr><th>Kode</th><th>Risiko</th><th>Relevansi pada aplikasi Flutter</th></tr>
+</thead>
+<tbody>
+<tr><td>M1</td><td>Improper Credential Usage</td><td>Token atau API key tertanam, disimpan pada penyimpanan tidak aman, atau ditulis ke log.</td></tr>
+<tr><td>M2</td><td>Inadequate Supply Chain Security</td><td>Dependensi usang, tidak terverifikasi, atau berasal dari sumber yang tidak jelas.</td></tr>
+<tr><td>M3</td><td>Insecure Authentication/Authorization</td><td>Pengecekan akses hanya di klien, IDOR, atau validasi sesi yang lemah.</td></tr>
+<tr><td>M4</td><td>Insufficient Input/Output Validation</td><td>Input tidak divalidasi di server dan data dari luar dipercaya secara berlebihan.</td></tr>
+<tr><td>M5</td><td>Insecure Communication</td><td>HTTP tanpa TLS, validasi sertifikat dimatikan, atau konfigurasi TLS lemah.</td></tr>
+<tr><td>M6</td><td>Inadequate Privacy Controls</td><td>Pengumpulan data berlebih, log/analytics sensitif, retensi tanpa batas.</td></tr>
+<tr><td>M7</td><td>Insufficient Binary Protections</td><td>Release tanpa obfuscation sehingga mudah dibongkar dan dimodifikasi.</td></tr>
+<tr><td>M8</td><td>Security Misconfiguration</td><td>Debug aktif, permission berlebih, komponen exported, backup terbuka.</td></tr>
+<tr><td>M9</td><td>Insecure Data Storage</td><td>Token atau data pribadi disimpan di SharedPreferences, file biasa, atau cache.</td></tr>
+<tr><td>M10</td><td>Insufficient Cryptography</td><td>Kriptografi buatan sendiri, kunci hardcoded, atau mode enkripsi yang tidak tepat.</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>3. Threat modeling sederhana</h2>
+<p>Threat model yang baik cukup ringkas, tetapi menghubungkan aset, ancaman, dan kontrol. Gunakan empat pertanyaan berikut:</p>
+<ol>
+<li><strong>Apa yang dilindungi?</strong> Identifikasi token, data pribadi, aksi bernilai, dan reputasi institusi.</li>
+<li><strong>Siapa yang berpotensi menyalahgunakan?</strong> Pengguna jahat, penyerang dengan akses fisik, atau pihak ketiga pada rantai pasok.</li>
+<li><strong>Bagaimana jalur serangannya?</strong> Storage, jaringan, log, clipboard, backup, build, dan API.</li>
+<li><strong>Kontrol apa yang tersedia?</strong> Secure storage, TLS/pinning, otorisasi server, minimisasi data, dan hardening.</li>
+</ol>
+<p>Prioritaskan risiko berdasarkan kombinasi <em>likelihood</em> (kemungkinan) dan <em>impact</em> (dampak). Risiko berdampak tinggi dan mudah terjadi harus ditangani lebih dahulu, sedangkan risiko rendah dapat diterima secara terdokumentasi.</p>
+<aside class="special"><p><strong>Latihan:</strong> buat tabel berisi minimal lima aset aplikasi Anda, ancaman yang relevan, kontrol yang sudah ada, dan tingkat risiko awal. Simpan tabel ini sebagai dasar <code>docs/threat-model.md</code>.</p></aside>
+</google-codelab-step>
 
-      </google-codelab-step>
-    
-      <google-codelab-step label="Pendahuluan Persistensi Data" duration="50">
-        <iframe class="youtube-video" src="https://www.youtube.com/embed/uCbHxLA9t9E?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-<p>Kebanyakan aplikasi, terutama yang berbasis bisnis, pasti membutuhkan operasi <strong>CRUD: Create, Read, Update, dan Delete</strong> data. Data dapat disimpan secara local atau remote. Tanpa peduli data itu akan disimpan di mana, pada beberapa kasus kita tetap membutuhkan data itu berbentuk JSON sebelum itu disimpan secara permanen. Sehingga kita perlu tau metode apa saja yang diperlukan untuk mengolah JSON di Dart dan Flutter. Hal ini akan sangat membantu pada beberapa teknologi yang mungkin Anda akan gunakan, seperti <a href="https://pub.dev/packages/sqflite" target="_blank">SQLite</a>, <a href="https://pub.dev/packages/sembast" target="_blank">Sembast</a>, dan <a href="https://pub.dev/packages/firebase_database" target="_blank">database Firebase</a>. Semua itu membutuhkan proses pengiriman dan unduh data berupa JSON.</p>
+<google-codelab-step label="Secure storage dan manajemen kredensial" duration="12">
+<h2 is-upgraded>1. Antipola penyimpanan</h2>
+<p>Penyimpanan yang nyaman belum tentu aman. <code>SharedPreferences</code>, file JSON, dan cache biasa menyimpan data dalam bentuk yang dapat dibaca pada perangkat yang di-<em>root</em> atau melalui backup yang tidak dilindungi. Data berikut tidak boleh berada di sana: access token, refresh token, API key, session cookie, dan data pribadi sensitif.</p>
+<table>
+<thead>
+<tr><th>Mekanisme</th><th>Cocok untuk</th><th>Tidak cocok untuk</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SharedPreferences</code></td><td>Preferensi non-sensitif, status onboarding</td><td>Token, kredensial, data pribadi</td></tr>
+<tr><td>File JSON / cache</td><td>Data publik yang dapat direkonstruksi</td><td>Data rahasia dan data pribadi</td></tr>
+<tr><td>Secure storage</td><td>Token, kunci, data sensitif berukuran kecil</td><td>Dataset besar atau file media</td></tr>
+<tr><td>Backend</td><td>Rahasia yang tidak boleh sampai ke klien</td><td>Data yang harus tersedia offline</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>2. Menggunakan flutter_secure_storage</h2>
+<p><code>flutter_secure_storage</code> memanfaatkan Keystore pada Android dan Keychain pada iOS untuk melindungi nilai yang disimpan. Bungkus aksesnya dalam satu abstraksi agar mudah diuji, diganti, dan tidak tersebar di seluruh kode.</p>
+<pre><code language="dart" class="language-dart">import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+class TokenStore {
+  TokenStore(this._storage);
 
-      </google-codelab-step>
-    
-      <google-codelab-step label="Praktikum 1: Konversi Dart model ke JSON" duration="20">
-        <p>Selesaikan langkah-langkah praktikum berikut ini menggunakan editor Visual Studio Code (VS Code) atau Android Studio atau code editor lain kesukaan Anda. Jawablah di laporan praktikum Anda (ketik di <strong>README.md</strong>) pada setiap soal yang ada di beberapa langkah praktikum ini.</p>
-<aside class="warning"><p><strong>Perhatian:</strong> Diasumsikan Anda telah berhasil melakukan setup environment Flutter SDK, VS Code, Flutter Plugin, dan Android SDK pada pertemuan pertama.</p>
-</aside>
-<h2 is-upgraded><strong>Langkah 1: Buat Project Baru</strong></h2>
-<p>Buatlah sebuah project flutter baru dengan nama <strong>store_data_nama</strong> (beri nama panggilan Anda) di folder <strong>week-13/src/ </strong>repository GitHub Anda. </p>
-<h2 is-upgraded>Langkah 2: Buka file <strong><code>main.dart</code></strong></h2>
-<p>Ketiklah kode seperti berikut ini.</p>
-<p class="image-container"><img style="width: 419.00px" src="img/ae024b32245016ee.png"></p>
-<p class="image-container"><img style="width: 470.00px" src="img/1cc597518b6aedc7.png"></p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 1</strong></h3>
-<ul>
-<li>Tambahkan <strong>nama panggilan Anda</strong> pada <code>title</code> app sebagai identitas hasil pekerjaan Anda.</li>
-<li>Gantilah warna tema aplikasi sesuai kesukaan Anda.</li>
-<li>Lakukan commit hasil jawaban Soal 1 dengan pesan <strong>&#34;W13: Jawaban Soal 1&#34;</strong></li>
-</ul>
-</aside>
-<h2 is-upgraded>Langkah 3: Buat folder baru <strong><code>assets</code></strong></h2>
-<p>Buat folder baru <code>assets</code> di root project Anda</p>
-<h2 is-upgraded>Langkah 4: Buat file baru <strong><code>pizzalist.json</code></strong></h2>
-<p>Letakkan file ini di dalam folder <code>assets</code>, lalu salin data JSON berikut ke file tersebut.</p>
-<pre><code>[ 
-    { 
-      &#34;id&#34;: 1, 
-      &#34;pizzaName&#34;: &#34;Margherita&#34;, 
-      &#34;description&#34;: &#34;Pizza with tomato, fresh mozzarella and basil&#34;,
-      &#34;price&#34;: 8.75, 
-      &#34;imageUrl&#34;: &#34;images/margherita.png&#34; 
-    }, 
-    { 
-      &#34;id&#34;: 2, 
-      &#34;pizzaName&#34;: &#34;Marinara&#34;, 
-      &#34;description&#34;: &#34;Pizza with tomato, garlic and oregano&#34;,
-      &#34;price&#34;: 7.50, 
-      &#34;imageUrl&#34;: &#34;images/marinara.png&#34;  
-    }, 
-    { 
-      &#34;id&#34;: 3, 
-      &#34;pizzaName&#34;: &#34;Napoli&#34;, 
-      &#34;description&#34;: &#34;Pizza with tomato, garlic and anchovies&#34;,
-      &#34;price&#34;: 9.50, 
-      &#34;imageUrl&#34;: &#34;images/marinara.png&#34;  
-    }, 
-    { 
-      &#34;id&#34;: 4, 
-      &#34;pizzaName&#34;: &#34;Carciofi&#34;, 
-      &#34;description&#34;: &#34;Pizza with tomato, fresh mozzarella and artichokes&#34;,
-      &#34;price&#34;: 8.80, 
-      &#34;imageUrl&#34;: &#34;images/marinara.png&#34;  
-    }, 
-    { 
-      &#34;id&#34;: 5, 
-      &#34;pizzaName&#34;: &#34;Bufala&#34;, 
-      &#34;description&#34;: &#34;Pizza with tomato, buffalo mozzarella and basil&#34;,
-      &#34;price&#34;: 12.50, 
-      &#34;imageUrl&#34;: &#34;images/marinara.png&#34;  
-    }
-]</code></pre>
-<p>Jika Anda ingin menggunakan data JSON yang lain, Anda dapat mengakses salah satu dari daftar API di tautan ini: <a href="https://github.com/public-apis/public-apis" target="_blank">https://github.com/public-apis/public-apis</a> </p>
-<h2 is-upgraded>Langkah 5: Edit <strong><code>pubspec.yaml</code></strong></h2>
-<p>Tambahkan referensi folder <code>assets</code> ke file pubspec.yaml seperti berikut ini.</p>
-<p class="image-container"><img style="width: 134.00px" src="img/b2aa1a70138ec2d7.png"></p>
-<h2 is-upgraded>Langkah 6: Edit <strong><code>maint.dart</code></strong></h2>
-<p>Buatlah variabel seperti berikut ini class <code>_MyHomePageState</code>.</p>
-<p class="image-container"><img style="width: 192.00px" src="img/a3bb3863c9409a04.png"></p>
-<h2 is-upgraded>Langkah 7: Tetap di <strong><code>main.dart</code></strong></h2>
-<p>Untuk membaca isi dari file <code>pizzalist.json</code> di dalam class _MyHomePageState, tambahkan method <code>readJsonFile</code> seperti kode berikut untuk membaca file json.</p>
-<p class="image-container"><img style="width: 413.00px" src="img/3eb478fc1682c753.png"></p>
-<h2 is-upgraded><strong>Langkah 8: Panggil method readJsonFile</strong></h2>
-<p>Panggil method <code>readJsonFile</code> di initState </p>
-<p class="image-container"><img style="width: 184.00px" src="img/3f3229196ab5c9cc.png"></p>
-<h2 is-upgraded>Langkah 9: Tampilkan hasil JSON</h2>
-<p>Kemudian tampilkan hasil JSON di body scaffold.</p>
-<p class="image-container"><img style="width: 198.00px" src="img/139437de21250a50.png"></p>
-<h2 is-upgraded><strong>Langkah</strong> 10: Run</h2>
-<p>Jika kode sudah benar, seharusnya tampil seperti gambar berikut ini.</p>
-<p class="image-container"><img style="width: 310.00px" src="img/6b4caa090da621dc.png"></p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 2</strong></h3>
-<ul>
-<li>Masukkan hasil capture layar ke laporan praktikum Anda.</li>
-<li>Lakukan commit hasil jawaban Soal 2 dengan pesan <strong>&#34;W13: Jawaban Soal 2&#34;</strong></li>
-</ul>
-</aside>
-<h2 is-upgraded><strong>Langkah</strong> 11: Buat file baru <strong><code>pizza.dart</code></strong></h2>
-<p>Kita ingin mengubah data json tersebut dari String menjadi objek List. Maka perlu membuat file class baru di folder <code>lib/model</code> dengan nama file <code>pizza.dart</code>.</p>
-<h2 is-upgraded><strong>Langkah 12: Model pizza.dart</strong></h2>
-<p>Ketik kode berikut pada file <code>pizza.dart</code></p>
-<p class="image-container"><img style="width: 228.00px" src="img/5490b270bd65362f.png"></p>
-<h2 is-upgraded>Langkah 13: Buat <code>constructor()</code></h2>
-<p>Di dalam class <code>Pizza</code> definisikan constructor <code>fromJson</code>, yang mana akan mengambil data berupa Map sebagai parameter dan mengubah Map ke objek Pizza seperti kode berikut:</p>
-<p class="image-container"><img style="width: 316.00px" src="img/17a271428216b0ef.png"></p>
-<h2 is-upgraded>Langkah 14: Pindah ke <strong><code>class _MyHomePageState</code></strong></h2>
-<p>Tambahkan kode jsonDecode seperti berikut.</p>
-<p class="image-container"><img style="width: 405.00px" src="img/b1af945ce13c69e3.png"></p>
-<h2 is-upgraded><strong>Langkah 15: Pastikan impor class</strong></h2>
-<p>Perhatikan pada bagian atas file bahwa telah berhasil impor kedua file berikut.</p>
-<p class="image-container"><img style="width: 176.00px" src="img/a0d4abe9a5133a46.png"></p>
-<p>Anda telah berhasil mengimpor pustaka yang diperlukan dan melakukan <em>decoding</em> string JSON menjadi List pizzaMapList pada Langkah ini. Selanjutnya, kita akan mengonversi List Map tersebut menjadi List objek Dart (List&lt;Pizza&gt;).</p>
-<h2 is-upgraded>Langkah <strong>16: Konversi List Map ke List Objek Dart</strong></h2>
-<p>Di dalam method readJsonFile(), setelah baris List pizzaMapList = jsonDecode(myString);, tambahkan kode berikut untuk mengonversi setiap Map di pizzaMapList menjadi objek Pizza dan menyimpannya ke myPizzas.</p>
-<p class="image-container"><img style="width: 291.00px" src="img/5cd6849a4ee46178.png"></p>
-<h2 is-upgraded><strong>Langkah</strong><strong> 17: return myPizzas</strong></h2>
-<p>Hapus atau komentari <code>setState</code> yang menampilkan <code>pizzaString</code> dari Langkah 7. Kemudian, kembalikan <code>myPizzas</code>.</p>
-<p class="image-container"><img style="width: 138.00px" src="img/d7e919f6c9df0a5.png"></p>
-<h2 is-upgraded><strong>Langkah</strong><strong> 18: Perbarui Signature Method</strong></h2>
-<p>Perbarui signature method <code>readJsonFile()</code> untuk secara eksplisit menunjukkan bahwa ia mengembalikan <code>Future</code> yang berisi <code>List<Pizza></code>.</p>
-<p class="image-container"><img style="width: 308.00px" src="img/6d11b57b4fa659fa.png"></p>
-<h2 is-upgraded><strong>Langkah</strong><strong> 19: Deklarasikan Variabel State</strong></h2>
-<p>Di dalam <code>class _MyHomePageState</code>, deklarasikan variabel state baru untuk menampung List objek Pizza.</p>
-<p class="image-container"><img style="width: 246.00px" src="img/8b0bd522bb765484.png"></p>
-<h2 is-upgraded><strong>Langkah</strong><strong> 20: Panggil di initState dan Perbarui State</strong></h2>
-<p>Perbarui method <code>initState()</code> di <code>_MyHomePageState</code> untuk memanggil <code>readJsonFile()</code>. Karena <code>readJsonFile()</code> mengembalikan <code>Future</code>, gunakan <code>.then()</code> untuk mendapatkan hasilnya, dan perbarui state <code>myPizzas</code>.</p>
-<p class="image-container"><img style="width: 254.00px" src="img/e91e14987e37b7.png"></p>
-<h2 is-upgraded><strong>Langkah</strong><strong> 21: Tampilkan Data di ListView</strong></h2>
-<p>Perbarui body dari Scaffold untuk menggunakan ListView.builder yang menampilkan pizzaName sebagai judul dan description sebagai subjudul dari setiap objek Pizza.</p>
-<pre><code>body: ListView.builder(
-  itemCount: myPizzas.length,
-  itemBuilder: (context, index) {
-    return ListTile(
-      title: Text(myPizzas[index].pizzaName),
-      subtitle: Text(myPizzas[index].description),
-    );
-  },
- ));
-}</code></pre>
-<h2 is-upgraded><strong>Langkah</strong><strong> 22: Run</strong></h2>
-<p>Jalankan aplikasi. Sekarang, Anda akan melihat data pizza ditampilkan dalam daftar yang lebih terstruktur sebagai objek List Dart.</p>
-<p class="image-container"><img style="width: 277.00px" src="img/ed963275d2f0e31c.png"></p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 3</strong></h3>
-<ul>
-<li>Masukkan hasil capture layar ke laporan praktikum Anda.</li>
-<li>Lakukan commit hasil jawaban Soal 2 dengan pesan <strong>&#34;W13: Jawaban Soal 3&#34;</strong></li>
-</ul>
-</aside>
-<h2 is-upgraded><strong>Langkah</strong><strong> 23: Tambahkan Method toJson() (Serialization)</strong></h2>
-<p>Di file pizza.dart, tambahkan method toJson() ke class Pizza. Method ini berfungsi untuk mengonversi objek Dart kembali menjadi Map (langkah pertama menuju JSON String).</p>
-<p class="image-container"><img style="width: 252.00px" src="img/3ae0a5b1e4c1938c.png"></p>
-<h2 is-upgraded><strong>Langkah</strong><strong> 24: Buat Fungsi Konversi JSON String</strong></h2>
-<p>Di main.dart, tambahkan fungsi convertToJSON di dalam _MyHomePageState untuk menggunakan jsonEncode (dari dart:convert) yang mengubah List objek Dart menjadi JSON String.</p>
-<p class="image-container"><img style="width: 451.00px" src="img/5ba19bd73ca27811.png"></p>
-<h2 is-upgraded><strong>Langkah</strong><strong> 25: Tampilkan Output JSON di Konsol</strong></h2>
-<p>Di method readJsonFile(), tambahkan kode untuk memanggil convertToJSON dan mencetak hasilnya ke Debug Console sebelum mengembalikan myPizzas.</p>
-<pre><code>String json = convertToJSON(myPizzas);
-print(json);
-return myPizzas;</code></pre>
-<h2 is-upgraded><strong>Langkah</strong><strong> 26: Cek Output Konsol</strong></h2>
-<p>Jalankan aplikasi. Periksa Debug Console untuk melihat List objek Pizza telah berhasil dikonversi kembali menjadi JSON String.</p>
-<p class="image-container"><img style="width: 538.00px" src="img/668c9915601a551f.png"></p>
+  final FlutterSecureStorage _storage;
 
+  static const _accessKey = 'access_token';
+  static const _refreshKey = 'refresh_token';
 
-      </google-codelab-step>
-    
-      <google-codelab-step label="Praktikum 2: Handle kompatibilitas data JSON" duration="20">
-        <p>Setelah Anda menyelesaikan praktikum 1, Anda dapat melanjutkan praktikum 2 ini. Selesaikan langkah-langkah praktikum berikut ini menggunakan editor Visual Studio Code (VS Code) atau Android Studio atau code editor lain kesukaan Anda. Jawablah di laporan praktikum Anda pada setiap soal yang ada di beberapa langkah praktikum ini.</p>
-<aside class="warning"><p><strong>Perhatian:</strong> Diasumsikan Anda telah berhasil menyelesaikan Praktikum 1.</p>
-</aside>
-<p>Pada codelab ini, kita akan berfokus pada skema JSON yang tidak kompatibel dengan model yang telah kita buat sebelumnya. Kita akan membuat kode lebih tangguh dengan menangani <em>type casting</em> dan nilai <em>null</em>.</p>
-<aside class="special"><p><strong>Catatan:</strong> Langkah-langkah ini mensimulasikan penggunaan data JSON yang tidak konsisten atau &#34;rusak&#34; (<code>pizzalist_broken.json</code>).</p>
-</aside>
-<h2 is-upgraded>Langkah 1: Simulasikan Error</h2>
-<p>Anggaplah Anda telah mengganti file <code>pizzalist.json</code> dengan data yang tidak konsisten.</p>
-<h2 is-upgraded>Langkah 2: Lihat Error Tipe Data String ke Int</h2>
-<p>Jika ID pizza di JSON dikirim sebagai String (misalnya <code>"id": "1"</code> di JSON) sementara model Dart mengharapkan int, Anda akan melihat runtime error.</p>
-<p class="image-container"><img style="width: 370.00px" src="img/fad63fa240295de4.png"></p>
-<h2 is-upgraded>Langkah 3: Terapkan tryParse dan Null Coalescing pada ID</h2>
-<p>Di Pizza.fromJson (file pizza.dart), ganti cara mendapatkan nilai id menggunakan int.tryParse dan null coalescing operator (??) untuk memberikan nilai default 0 jika parsing gagal atau nilainya null. Tujuannya adalah memastikan nilai id selalu integer.</p>
-<p class="image-container"><img style="width: 300.00px" src="img/6dc8f2e57e14448.png"></p>
-<h2 is-upgraded>Langkah 4: Simulasikan Error Null pada String</h2>
-<p>Jika Anda menjalankan ulang dan ada bidang yang hilang (misalnya imageUrl hilang), Anda mungkin mendapatkan error Null.</p>
-<p class="image-container"><img style="width: 356.00px" src="img/e446c6d7cd99c411.png"></p>
-<h2 is-upgraded>Langkah 5: Terapkan Null Coalescing pada String</h2>
-<p>Tambahkan null coalescing operator (??) pada imageUrl untuk memberikan string kosong (&#39;&#39;) jika nilai yang diterima adalah null. Lakukan hal yang sama untuk bidang String lainnya seperti pizzaName dan description jika perlu.</p>
-<p class="image-container"><img style="width: 264.00px" src="img/6726c4b12202189f.png"></p>
-<p class="image-container"><img style="width: 403.00px" src="img/bb0ed177aadd52be.png"></p>
-<h2 is-upgraded><strong>Langkah</strong> 6: Gunakan toString() untuk Field String</h2>
-<p>Untuk memastikan semua nilai yang digunakan sebagai String benar-benar String (bahkan jika mereka mungkin dikirim sebagai int atau tipe lain), gunakan toString().</p>
-<p class="image-container"><img style="width: 383.00px" src="img/7e02a4fd5f814946.png"></p>
-<h2 is-upgraded><strong>Langkah</strong><strong> 7: Simulasikan Error Tipe Data String ke Double</strong></h2>
-<p>Jika Anda menjalankan ulang, Anda mungkin menemukan error saat mengonversi String ke Double untuk bidang price.</p>
-<p class="image-container"><img style="width: 406.00px" src="img/139d554a7a4c3653.png"></p>
-<h2 is-upgraded>Langkah 8: Terapkan double.tryParse</h2>
-<p>Terapkan double.tryParse dengan null coalescing (?? 0) untuk bidang price, sama seperti yang Anda lakukan pada id.</p>
-<p class="image-container"><img style="width: 420.00px" src="img/25ceda9506c7e13e.png"></p>
-<h2 is-upgraded><strong>Langkah 9: Run dan Perhatikan Output Null</strong></h2>
-<p>Setelah mengimplementasikan semua perbaikan tipe data, aplikasi akan berjalan, tetapi mungkin menampilkan &#34;null&#34; di UI jika ada bidang yang hilang atau gagal diparsing (seperti pizzaName atau description).</p>
-<p class="image-container"><img style="width: 325.00px" src="img/6d528afd9d6f4309.png"></p>
-<h2 is-upgraded>Langkah 10: Tambahkan Operator Ternary untuk Output User-Friendly</h2>
-<p>Perbaiki masalah tampilan &#34;null&#34; dengan menambahkan operator ternary yang memeriksa apakah nilai null sebelum mengubahnya menjadi String. Jika null, berikan nilai pengganti yang ramah pengguna seperti &#39;No name&#39; atau string kosong (&#39;&#39;).</p>
-<p class="image-container"><img style="width: 449.00px" src="img/bfb804b128b191b3.png"></p>
-<h2 is-upgraded>Langkah 11: Run</h2>
-<p>Jalankan aplikasi. Sekarang data yang tidak konsisten telah ditangani dengan baik, dan UI tidak menampilkan nilai null.</p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 4</strong></h3>
-<ul>
-<li>Capture hasil running aplikasi Anda, kemudian impor ke laporan praktikum Anda!</li>
-<li>Lalu lakukan commit dengan pesan &#34;<strong>W13: Jawaban Soal 4</strong>&#34;.</li>
-</ul>
-</aside>
+  Future&lt;void&gt; save(String access, String refresh) async {
+    await _storage.write(key: _accessKey, value: access);
+    await _storage.write(key: _refreshKey, value: refresh);
+  }
 
+  Future&lt;String?&gt; readAccess() =&gt; _storage.read(key: _accessKey);
 
-      </google-codelab-step>
-    
-      <google-codelab-step label="Praktikum 3: Menangani error JSON" duration="15">
-        <p>Pada praktikum 3 ini, Anda akan berfokus pada Catching common JSON errors, yaitu dengan mengganti string literals (nama kunci JSON) dengan konstanta untuk menghindari error yang sulit di-debug (kesalahan pengetikan).</p>
-<p>Setelah Anda menyelesaikan praktikum 2, Anda dapat melanjutkan praktikum 3 ini. Selesaikan langkah-langkah praktikum berikut ini menggunakan editor Visual Studio Code (VS Code) atau Android Studio atau code editor lain kesukaan Anda. Jawablah di laporan praktikum Anda pada setiap soal yang ada di beberapa langkah praktikum ini.</p>
-<aside class="warning"><p><strong>Perhatian:</strong> Diasumsikan Anda telah berhasil menyelesaikan Praktikum 2.</p>
-</aside>
-<h2 is-upgraded>Langkah 1: Buka <code>pizza.dart </code><strong>dan Buat Konstanta</strong></h2>
-<p>Di bagian atas file pizza.dart, di luar class Pizza, deklarasikan konstanta untuk setiap kunci JSON.</p>
-<p class="image-container"><img style="width: 277.00px" src="img/415355f4860d7118.png"></p>
-<h2 is-upgraded>Langkah 2: Perbarui fromJson() menggunakan Konstanta</h2>
-<p>Di constructor Pizza.fromJson, ganti semua string literal kunci JSON (misalnya &#39;id&#39;) dengan konstanta yang sesuai (keyId).</p>
-<p class="image-container"><img style="width: 447.00px" src="img/8511fe16703dd8c7.png"></p>
-<aside class="special"><p><strong>Catatan:</strong> Konstruktor ini menggunakan sintaks inisialisasi, tetapi untuk kesederhanaan, kita menggunakan sintaks body.</p>
-</aside>
-<h2 is-upgraded>Langkah 3: Perbarui toJson() menggunakan Konstanta</h2>
-<p>Perbarui juga method toJson() agar menggunakan konstanta yang sama.</p>
-<p class="image-container"><img style="width: 282.00px" src="img/eaa05f47707258c2.png"></p>
-<h2 is-upgraded><strong>Langkah 4: Run</strong></h2>
-<p>Jalankan aplikasi. Tidak akan ada perubahan visual, tetapi kode Anda kini lebih safe dan maintainable.</p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 5</strong></h3>
-<ul>
-<li>Jelaskan maksud kode lebih safe dan maintainable!</li>
-<li>Capture hasil praktikum Anda dan lampirkan di README.</li>
-<li>Lalu lakukan commit dengan pesan &#34;<strong>W13: Jawaban Soal 5</strong>&#34;.</li>
-</ul>
-</aside>
-
-
-      </google-codelab-step>
-    
-      <google-codelab-step label="Praktikum 4: SharedPreferences" duration="30">
-        <p>Praktikum ini membahas menyimpan data sederhana dengan SharedPreferences. Kita akan menggunakan shared_preferences untuk menyimpan hitungan sederhana.</p>
-<p>Setelah Anda menyelesaikan praktikum 3, Anda dapat melanjutkan praktikum 4 ini. Selesaikan langkah-langkah praktikum berikut ini menggunakan editor Visual Studio Code (VS Code) atau Android Studio atau code editor lain kesukaan Anda. Jawablah di laporan praktikum Anda pada setiap soal yang ada di beberapa langkah praktikum ini.</p>
-<aside class="warning"><p><strong>Perhatian:</strong> Diasumsikan Anda telah berhasil menyelesaikan Praktikum 3.</p>
-</aside>
-<h2 is-upgraded>Langkah 1: Tambahkan Dependensi</h2>
-<p>Di Terminal, tambahkan package shared_preferences.</p>
-<p class="image-container"><img style="width: 263.00px" src="img/1d257b05a84629ed.png"></p>
-<h2 is-upgraded>Langkah 2: Install Dependensi</h2>
-<p>Jalankan flutter pub get jika editor Anda tidak melakukannya secara otomatis.</p>
-<h2 is-upgraded>Langkah 3: Lakukan Import</h2>
-<p>Di file main.dart, tambahkan import untuk shared_preferences.</p>
-<p class="image-container"><img style="width: 424.00px" src="img/6a1606cd25500dfb.png"></p>
-<h2 is-upgraded>Langkah 4: Tambahkan Variabel appCounter</h2>
-<p>Di dalam class _MyHomePageState (atau State class yang Anda gunakan), deklarasikan variabel appCounter.</p>
-<p class="image-container"><img style="width: 171.00px" src="img/d8ccfe80282a3025.png"></p>
-<h2 is-upgraded><strong>Langkah 5: Buat Method readAndWritePreference</strong></h2>
-<p>Buat method asinkron <code>readAndWritePreference().</code></p>
-<p class="image-container"><img style="width: 298.00px" src="img/13620f133697c64a.png"></p>
-<h2 is-upgraded>Langkah 6: Dapatkan Instance SharedPreferences</h2>
-<p>Di dalam method tersebut, dapatkan instance SharedPreferences. Perlu diingat bahwa ini adalah operasi asinkron, jadi gunakan await.</p>
-<p class="image-container"><img style="width: 450.00px" src="img/3369973f059b5546.png"></p>
-<h2 is-upgraded>Langkah 7: Baca, Cek Null, dan Increment Counter</h2>
-<p>Baca nilai appCounter dari storage. Gunakan null coalescing (?? 0) untuk memastikan nilai default 0 jika data belum ada. Kemudian increment nilai tersebut.</p>
-<p class="image-container"><img style="width: 359.00px" src="img/febb587bd876e4db.png"></p>
-<h2 is-upgraded>Langkah 8: Simpan Nilai Baru</h2>
-<p>Simpan nilai appCounter yang sudah di-increment kembali ke storage menggunakan prefs.setInt().</p>
-<p class="image-container"><img style="width: 346.00px" src="img/5f34a80f61ffc8bf.png"></p>
-<h2 is-upgraded><strong>Langkah 9: Perbarui State</strong></h2>
-<p>Panggil setState() untuk memperbarui UI dengan nilai baru appCounter.</p>
-<p class="image-container"><img style="width: 255.00px" src="img/c7e42a23ab6e9bc8.png"></p>
-<h2 is-upgraded>Langkah 10: Panggil di initState()</h2>
-<p>Panggil readAndWritePreference() di initState() agar penghitung dibaca saat aplikasi pertama kali dibuka.</p>
-<p class="image-container"><img style="width: 220.00px" src="img/a7d667748623c49b.png"></p>
-<h2 is-upgraded><strong>Langkah 11: Perbarui Tampilan (body)</strong></h2>
-<p>Ganti body Scaffold Anda dengan tata letak yang menampilkan hitungan dan tombol &#39;Reset counter&#39;.</p>
-<p class="image-container"><img style="width: 391.00px" src="img/3c45f90d602e3f8a.png"></p>
-<h2 is-upgraded><strong>Langkah 12: Run</strong></h2>
-<p>Aplikasi sekarang akan menampilkan &#34;You have opened the app 1 times&#34; (jika ini pembukaan pertama).</p>
-<p class="image-container"><img style="width: 306.00px" src="img/1543b620dc5d1a5b.png"></p>
-<h2 is-upgraded><strong>Langkah 13: Buat Method deletePreference()</strong></h2>
-<p>Tambahkan method asinkron deletePreference() yang berfungsi untuk menghapus data menggunakan prefs.clear().</p>
-<p class="image-container"><img style="width: 475.00px" src="img/f64ac4d4cc6fa3a5.png"></p>
-<h2 is-upgraded><strong>Langkah 14: Panggil deletePreference()</strong></h2>
-<p>Hubungkan deletePreference() ke tombol &#39;Reset counter&#39;.</p>
-<p class="image-container"><img style="width: 284.00px" src="img/4aeaa77360b2e62d.png"></p>
-<h2 is-upgraded><strong>Langkah 15: Run</strong></h2>
-<p>Jalankan aplikasi. Tombol reset sekarang akan berfungsi, menghapus semua pasangan kunci-nilai dan mereset hitungan.</p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 6</strong></h3>
-<ul>
-<li>Capture hasil praktikum Anda berupa GIF dan lampirkan di README.</li>
-<li>Lalu lakukan commit dengan pesan &#34;<strong>W13: Jawaban Soal 6</strong>&#34;.</li>
-</ul>
-</aside>
-
-
-      </google-codelab-step>
-    
-      <google-codelab-step label="Praktikum 5: Akses filesystem dengan path_provider" duration="15">
-        <p>Praktikum ini berfokus untuk mengakses <em>file system</em> menggunakan path_provider untuk menemukan direktori umum (documents dan temp) pada perangkat.</p>
-<p>Setelah Anda menyelesaikan praktikum 4, Anda dapat melanjutkan praktikum 5 ini. Selesaikan langkah-langkah praktikum berikut ini menggunakan editor Visual Studio Code (VS Code) atau Android Studio atau code editor lain kesukaan Anda. Jawablah di laporan praktikum Anda pada setiap soal yang ada di beberapa langkah praktikum ini.</p>
-<aside class="warning"><p><strong>Perhatian:</strong> Diasumsikan Anda telah berhasil menyelesaikan Praktikum 4.</p>
-</aside>
-<h2 is-upgraded>Langkah 1: Tambahkan Dependensi</h2>
-<p>Tambahkan <code>package path_provider</code> melalui Terminal.</p>
-<p class="image-container"><img style="width: 227.00px" src="img/21a5c7d9cad85bab.png"></p>
-<h2 is-upgraded>Langkah 2: Lakukan Import</h2>
-<p>Di file main.dart, tambahkan import untuk path_provider.</p>
-<p class="image-container"><img style="width: 366.00px" src="img/dff47304510c9b60.png"></p>
-<h2 is-upgraded><strong>Langkah 3: Tambahkan Variabel Path State</strong></h2>
-<p>Di State class Anda, tambahkan variabel untuk menyimpan jalur direktori dokumen dan temporer.</p>
-<p class="image-container"><img style="width: 191.00px" src="img/e1379a36dcfd5305.png"></p>
-<h2 is-upgraded>Langkah 4: Buat Method getPaths()</h2>
-<p>Buat method asinkron getPaths() yang menggunakan getApplicationDocumentsDirectory() dan getTemporaryDirectory() untuk mengambil jalur sistem file yang tepat, lalu perbarui state.</p>
-<p class="image-container"><img style="width: 423.00px" src="img/bbdb7174d941095.png"></p>
-<h2 is-upgraded>Langkah 5: Panggil getPaths() di initState()</h2>
-<p>Panggil getPaths() di initState().</p>
-<pre><code>@override
-void initState() {
-  super.initState();
-  getPaths();
-}</code></pre>
-<h2 is-upgraded><strong>Langkah 6: Perbarui Tampilan</strong></h2>
-<p>Perbarui body Scaffold untuk menampilkan kedua jalur yang telah diambil.</p>
-<p class="image-container"><img style="width: 411.00px" src="img/91c1225c3d27847.png"></p>
-<h2 is-upgraded><strong>Langkah 7: Run</strong></h2>
-<p>Jalankan aplikasi. Anda akan melihat path absolut ke direktori dokumen dan cache aplikasi di perangkat Anda.</p>
-<p class="image-container"><img style="width: 323.00px" src="img/9739d3684ac57906.png"></p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 7</strong></h3>
-<ul>
-<li>Capture hasil praktikum Anda dan lampirkan di README.</li>
-<li>Lalu lakukan commit dengan pesan &#34;<strong>W13: Jawaban Soal 7</strong>&#34;.</li>
-</ul>
-</aside>
-
-
-      </google-codelab-step>
-    
-      <google-codelab-step label="Praktikum 6: Akses filesystem dengan direktori" duration="15">
-        <p>Praktikum ini melanjutkan dari Praktikum 5, berfokus pada akses <em>file system</em> untuk mengakses directories, menggunakan library <code>dart:io</code> untuk operasi file.</p>
-<p>Setelah Anda menyelesaikan praktikum 5, Anda dapat melanjutkan praktikum 6 ini. Selesaikan langkah-langkah praktikum berikut ini menggunakan editor Visual Studio Code (VS Code) atau Android Studio atau code editor lain kesukaan Anda. Jawablah di laporan praktikum Anda pada setiap soal yang ada di beberapa langkah praktikum ini.</p>
-<aside class="warning"><p><strong>Perhatian:</strong> Diasumsikan Anda telah berhasil menyelesaikan Praktikum 5.</p>
-</aside>
-<h2 is-upgraded><strong>Langkah 1: Lakukan Import dart:io</strong></h2>
-<p>Di file main.dart, tambahkan import untuk pustaka dart:io.<br></p>
-<p class="image-container"><img style="width: 151.00px" src="img/699057afbcf9a84.png"></p>
-<h2 is-upgraded>Langkah 2: Tambahkan Variabel File dan Text</h2>
-<p>Di State class, tambahkan variabel myFile (dengan modifier late) dan fileText untuk menyimpan konten yang akan dibaca.</p>
-<p class="image-container"><img style="width: 186.00px" src="img/aad294cedc19f504.png"></p>
-<h2 is-upgraded>Langkah 3: Buat Method writeFile()</h2>
-<p>Buat method asinkron writeFile() yang menggunakan myFile.writeAsString() untuk menulis konten ke file. Kata ‘Margherita, Capricciosa, Napoli&#39; silakan Anda ganti dengan Nama Lengkap dan NIM Anda.</p>
-<pre><code>Future&lt;bool&gt; writeFile() async {
-  try {
-    await myFile.writeAsString(&#39;Margherita, Capricciosa, Napoli&#39;);
-    return true;
-  } catch (e) {
-    return false;
+  Future&lt;void&gt; clear() async {
+    await _storage.delete(key: _accessKey);
+    await _storage.delete(key: _refreshKey);
   }
 }</code></pre>
-<h2 is-upgraded><strong>Langkah 4: Inisialisasi File dan Panggil writeFile() di initState()</strong></h2>
-<p>Perbarui initState(): setelah getPaths() selesai, inisialisasi myFile dengan jalur lengkap di direktori dokumen, dan panggil writeFile().</p>
-<p class="image-container"><img style="width: 408.00px" src="img/5ef3c19d39fabeca.png"></p>
-<h2 is-upgraded>Langkah 5: Buat Method readFile()</h2>
-<p>Buat method asinkron readFile() yang menggunakan myFile.readAsString() untuk membaca konten file dan memperbarui fileText melalui setState(). </p>
-<p class="image-container"><img style="width: 403.00px" src="img/17633cde5f393663.png"></p>
-<h2 is-upgraded>Langkah 6: Edit build() dan Tambahkan Tombol Baca</h2>
-<p>Di method build(), tambahkan ElevatedButton yang memanggil readFile() dan Text yang menampilkan fileText di bawahnya.</p>
-<p class="image-container"><img style="width: 306.00px" src="img/8093a69f3dc5f0eb.png"></p>
-<p class="image-container"><img style="width: 306.00px" src="img/dab7cd1fac3b07c0.png"></p>
-<h2 is-upgraded>Langkah 7: Run</h2>
-<p>Jalankan aplikasi. Setelah menekan tombol &#39;Read File&#39;, konten yang ditulis (Margherita, Capricciosa, Napoli) akan ditampilkan atau sesuai nama dan NIM Anda.</p>
-<p class="image-container"><img style="width: 289.00px" src="img/99519a1eae07ade7.png"></p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 8</strong></h3>
+<p>Inisialisasi dapat dilakukan dengan opsi platform yang sesuai. Periksa dokumentasi versi paket yang Anda gunakan karena nama opsi dapat berubah antarversi.</p>
+<pre><code language="dart" class="language-dart">const storage = FlutterSecureStorage(
+  aOptions: AndroidOptions(encryptedSharedPreferences: true),
+);</code></pre>
+<aside class="warning"><p><strong>Perhatian:</strong> secure storage melindungi data saat tersimpan, tetapi tidak melindungi data yang sedang dipakai di memori atau yang dikirim ke log. Pastikan token tidak pernah dicetak, disalin ke clipboard, atau ditampilkan pada pesan error.</p></aside>
+<h2 is-upgraded>3. Demo: mengamati penyimpanan pada build debug</h2>
+<p>Demo berikut dilakukan oleh dosen dan diikuti mahasiswa pada aplikasi sendiri. Tujuannya menunjukkan bahwa data pada penyimpanan biasa dapat dibaca ketika build masih <em>debuggable</em>. Perintah <code>run-as</code> hanya bekerja pada build debug aplikasi Anda sendiri.</p>
+<pre><code language="bash" class="language-bash"># Daftar file preferensi milik aplikasi debug Anda
+adb shell run-as com.example.app ls shared_prefs
+
+# Tampilkan isi file untuk membuktikan bahwa nilainya terbaca
+adb shell run-as com.example.app cat shared_prefs/FlutterSharedPreferences.xml</code></pre>
+<p>Bandingkan hasilnya dengan nilai yang disimpan melalui secure storage: nilai tidak lagi muncul sebagai teks biasa pada file preferensi. Nama dan lokasi file dapat berbeda tergantung versi plugin serta mekanisme penyimpanan yang digunakan, sehingga langkah pertama selalu menginventaris isi direktori. Catat perbedaan ini sebagai bukti pada laporan review, dan hapus data uji setelah demo selesai.</p>
+<aside class="warning"><p><strong>Etika:</strong> jangan menjalankan perintah ini pada aplikasi milik orang lain. Demonstrasi hanya sah pada aplikasi dan perangkat/emulator yang Anda kendalikan.</p></aside>
+<h2 is-upgraded>4. Siklus hidup token</h2>
+<p>Penyimpanan aman harus disertai strategi siklus hidup. Access token sebaiknya berumur pendek, sedangkan refresh token disimpan terlindungi, dirotasi oleh server, dan dicabut saat logout atau ganti perangkat.</p>
+<pre><code language="text" class="language-text">Login → access token (pendek) + refresh token (terlindungi)
+     → panggilan API dengan access token
+     → 401 → refresh → token baru
+     → logout / ganti perangkat → revoke &amp; hapus lokal</code></pre>
 <ul>
-<li>Jelaskan maksud kode pada langkah 3 dan 7 !</li>
-<li>Capture hasil praktikum Anda berupa GIF dan lampirkan di README.</li>
-<li>Lalu lakukan commit dengan pesan &#34;<strong>W13: Jawaban Soal 8</strong>&#34;.</li>
+<li>Jangan menaruh token pada URL, query string, atau pesan log.</li>
+<li>Hapus token lokal saat logout, perubahan password, atau kegagalan refresh yang tidak dapat dipulihkan.</li>
+<li>Uji skenario token kedaluwarsa, refresh gagal, dan akses ditolak, bukan hanya alur sukses.</li>
+<li>Sinkronkan pencabutan token dengan backend; menghapus token di klien saja tidak membatalkan sesi di server.</li>
 </ul>
-</aside>
+</google-codelab-step>
 
-
-      </google-codelab-step>
-    
-      <google-codelab-step label="Praktikum 7: Menyimpan data dengan enkripsi/dekripsi" duration="20">
-        <p>Pada praktikum ini Anda akan praktik menggunakan secure storage untuk menyimpan data menggunakan package <code>flutter_secure_storage</code> untuk menyimpan data sensitif (seperti kata sandi) dengan aman.</p>
-<p>Setelah Anda menyelesaikan praktikum 6, Anda dapat melanjutkan praktikum 7 ini. Selesaikan langkah-langkah praktikum berikut ini menggunakan editor Visual Studio Code (VS Code) atau Android Studio atau code editor lain kesukaan Anda. Jawablah di laporan praktikum Anda pada setiap soal yang ada di beberapa langkah praktikum ini.</p>
-<aside class="warning"><p><strong>Perhatian:</strong> Diasumsikan Anda telah berhasil menyelesaikan Praktikum 6.</p>
-</aside>
-<h2 is-upgraded>Langkah 1: Tambahkan Dependensi</h2>
-<p>Tambahkan package flutter_secure_storage melalui Terminal.</p>
-<p class="image-container"><img style="width: 287.00px" src="img/40e7b442ec83d5da.png"></p>
-<h2 is-upgraded>Langkah 2: Lakukan Import</h2>
-<p>Di main.dart, impor package yang diperlukan.</p>
-<pre><code>import &#39;package:flutter_secure_storage/flutter_secure_storage.dart&#39;;</code></pre>
-<h2 is-upgraded>Langkah 3: Tambahkan Variabel dan Controller</h2>
-<p>Di State class (_MyHomePageState), tambahkan TextEditingController dan variabel untuk menyimpan kata sandi yang dibaca.</p>
-<pre><code>final pwdController = TextEditingController();
-String myPass = &#39;&#39;;</code></pre>
-<h2 is-upgraded>Langkah 4: Inisialisasi Secure Storage</h2>
-<p>Di State class, inisialisasi FlutterSecureStorage dan tentukan kuncinya.</p>
-<p class="image-container"><img style="width: 330.00px" src="img/4dcf8c3d64fe2364.png"></p>
-<h2 is-upgraded><strong>Langkah 5: Buat Method writeToSecureStorage()</strong></h2>
-<p>Buat method asinkron untuk menulis data dari pwdController ke secure storage.</p>
-<p class="image-container"><img style="width: 441.00px" src="img/5cd845bf10fdfb25.png"></p>
-<h2 is-upgraded>Langkah 6: Buat Method readFromSecureStorage()</h2>
-<p>Buat method asinkron untuk membaca data dari secure storage.</p>
-<p class="image-container"><img style="width: 406.00px" src="img/f4d9afb771a3e205.png"></p>
-<h2 is-upgraded>Langkah 7: Edit build() untuk UI dan Logic</h2>
-<p>Perbarui method build() untuk menyertakan TextField dan dua ElevatedButton (Save Value dan Read Value). Hubungkan method save ke tombol Save Value.</p>
-<pre><code>// Di dalam body: Column children:
-TextField(
-  controller: pwdController,
-),
-ElevatedButton(child: const Text(&#39;Save Value&#39;), onPressed: () {
-  writeToSecureStorage();
-}),
-// ...</code></pre>
-<h2 is-upgraded>Langkah 8: Hubungkan Read ke Tombol</h2>
-<p>Hubungkan method read ke tombol Read Value, perbarui myPass dan UI melalui setState().</p>
-<p class="image-container"><img style="width: 341.00px" src="img/527694e2de111906.png"></p>
-<h2 is-upgraded>Langkah 9: Run</h2>
-<p>Jalankan aplikasi. Masukkan teks, simpan, lalu baca kembali. Teks tersebut seharusnya ditampilkan, menandakan data telah disimpan dan diambil dengan aman.</p>
-<p class="image-container"><img style="width: 274.00px" src="img/cb4574c8757aefe3.png"></p>
-<aside class="warning"><h3 is-upgraded><strong>Soal 9</strong></h3>
+<google-codelab-step label="Manajemen secrets dan konfigurasi" duration="10">
+<h2 is-upgraded>1. Secrets bukan konfigurasi biasa</h2>
+<p><em>Secrets</em> adalah nilai yang apabila bocor dapat memberi akses tidak sah, misalnya kunci API dengan scope sensitif, password database, atau private key penandatanganan. Nilai seperti ini tidak boleh berada di repositori, termasuk pada riwayat commit yang sudah dihapus.</p>
+<table>
+<thead>
+<tr><th>Lokasi penyimpanan</th><th>Penilaian</th><th>Catatan</th></tr>
+</thead>
+<tbody>
+<tr><td>Hardcoded di kode Dart</td><td>Tidak aman</td><td>Dapat diekstrak dari binary.</td></tr>
+<tr><td><code>.env</code> yang di-commit</td><td>Tidak aman</td><td>Riwayat Git tetap menyimpan nilainya.</td></tr>
+<tr><td><code>--dart-define</code></td><td>Konfigurasi</td><td>Terkompilasi ke aplikasi; bukan tempat rahasia.</td></tr>
+<tr><td>CI/CD secret</td><td>Baik untuk build</td><td>Jangan mencetak nilai ke log pipeline.</td></tr>
+<tr><td>Secret manager backend</td><td>Paling aman</td><td>Kunci tidak pernah dikirim ke klien.</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>2. Konfigurasi yang eksplisit</h2>
+<p>Pisahkan konfigurasi per environment dan gunakan nilai yang diberikan saat build. Contoh berikut menyimpan base URL sebagai konfigurasi, bukan sebagai rahasia:</p>
+<pre><code language="dart" class="language-dart">const apiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'https://staging.example.ac.id',
+);</code></pre>
+<pre><code language="bash" class="language-bash">flutter run --dart-define=API_BASE_URL=https://staging.example.ac.id
+flutter build appbundle --release \
+  --dart-define=API_BASE_URL=https://api.example.ac.id</code></pre>
+<aside class="warning"><p><strong>Batas penting:</strong> nilai <code>--dart-define</code> ikut terkompilasi ke aplikasi dan dapat diekstrak. Jangan pernah menganggapnya sebagai tempat menyimpan API key rahasia. Untuk kunci sensitif, gunakan backend perantara, token berumur pendek, dan scope terbatas.</p></aside>
+<h2 is-upgraded>3. Higiene repositori</h2>
 <ul>
-<li>Capture hasil praktikum Anda berupa GIF dan lampirkan di README.</li>
-<li>Lalu lakukan commit dengan pesan &#34;<strong>W13: Jawaban Soal 9</strong>&#34;.</li>
+<li>Tambahkan file konfigurasi lokal dan keystore ke <code>.gitignore</code>.</li>
+<li>Gunakan <em>secret scanning</em> pada repository dan pipeline CI.</li>
+<li>Jika sebuah secret tidak sengaja ter-commit, anggap sudah bocor: rotasi nilainya, bukan hanya menghapus commit.</li>
+<li>Batasi akses ke secret hanya untuk pipeline dan lingkungan yang membutuhkannya.</li>
+<li>Dokumentasikan nama variabel dan cara memperolehnya tanpa menuliskan nilainya.</li>
 </ul>
-</aside>
+</google-codelab-step>
 
+<google-codelab-step label="Keamanan API dan certificate pinning" duration="15">
+<h2 is-upgraded>1. Keamanan komunikasi</h2>
+<p>Seluruh komunikasi yang memuat data pengguna harus menggunakan HTTPS/TLS. Pastikan cleartext traffic ditolak, validasi sertifikat tetap aktif, dan konfigurasi jaringan platform tidak membuka pengecualian yang tidak diperlukan. Pada Android, <em>network security config</em> dapat membatasi domain dan CA yang dipercaya.</p>
+<pre><code language="xml" class="language-xml">&lt;application
+    android:allowBackup="false"
+    android:usesCleartextTraffic="false"
+    android:networkSecurityConfig="@xml/network_security_config"&gt;
+&lt;/application&gt;</code></pre>
+<h2 is-upgraded>2. Certificate pinning dengan Dio</h2>
+<p>Certificate pinning membatasi sertifikat atau CA yang diterima aplikasi sehingga serangan <em>man-in-the-middle</em> dengan sertifikat palsu lebih sulit dilakukan. Pinning bukan pengganti TLS yang benar dan bukan pengganti otorisasi server; ia adalah pertahanan berlapis.</p>
+<pre><code language="dart" class="language-dart">import 'dart:io';
+import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 
-      </google-codelab-step>
-    
-      <google-codelab-step label="Selamat!" duration="0">
-        <p>Selamat Anda telah menyelesaikan Codelab ini. Anda telah mempelajari terkait Persistensi Data dan contoh penggunaannya.</p>
-<p>Pada codelab berikutnya, Anda akan mempelajari tentang Restful API.</p>
-<p>Jangan sungkan jika Anda menemukan kesalahan pada codelab ini untuk merevisi atau sekedar melaporkan issue melalui tautan di pojok kiri bawah (<a href="https://github.com/jti-polinema/flutter-codelab/issues" target="_blank">Report a mistake</a>).</p>
-<h2 is-upgraded><strong>Apa selanjutnya?</strong></h2>
-<p>Silakan cek beberapa sumber belajar lainnya...</p>
+Dio buildPinnedDio(List&lt;int&gt; pinnedCaBytes) {
+  final context = SecurityContext(withTrustedRoots: false)
+    ..setTrustedCertificatesBytes(pinnedCaBytes);
+
+  return Dio()
+    ..httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        final client = HttpClient(context: context);
+        client.badCertificateCallback = (_, __, ___) =&gt; false;
+        return client;
+      },
+    );
+}</code></pre>
+<pre><code language="dart" class="language-dart">final pinnedCaBytes =
+    (await rootBundle.load('assets/certs/api_ca.pem'))
+        .buffer
+        .asUint8List();
+
+final dio = buildPinnedDio(pinnedCaBytes);</code></pre>
 <ul>
-<li><a href="https://pub.dev/packages/sembast" target="_blank">https://pub.dev/packages/sembast</a> </li>
-<li><a href="https://www.youtube.com/watch?v=Oqhrxk_f1RE" target="_blank">Flutter Tutorial - Secure Storage &amp; Data Persistence</a></li>
-<li><a href="https://pub.dev/packages/sqflite" target="_blank">https://pub.dev/packages/sqflite</a> </li>
-<li><a href="https://pub.dev/packages/firebase_database" target="_blank">https://pub.dev/packages/firebase_database</a> </li>
-<li><a href="https://pub.dev/packages/json_serializable" target="_blank">https://pub.dev/packages/json_serializable</a> </li>
-<li><a href="https://pub.dev/packages/built_value" target="_blank">https://pub.dev/packages/built_value</a> </li>
-<li><a href="https://docs.flutter.dev/cookbook/persistence/reading-writing-files" target="_blank">https://docs.flutter.dev/cookbook/persistence/reading-writing-files</a> </li>
-<li><a href="https://api.flutter.dev/flutter/dart-io/File-class.html" target="_blank">https://api.flutter.dev/flutter/dart-io/File-class.html</a> </li>
-<li><a href="https://pub.dev/packages/encrypt" target="_blank">https://pub.dev/packages/encrypt</a> </li>
-<li><a href="https://pub.dev/packages/crypto" target="_blank">https://pub.dev/packages/crypto</a> </li>
+<li>Simpan sertifikat/CA yang dipin sebagai aset dan perbarui melalui proses yang terkontrol.</li>
+<li>Sediakan <em>backup pin</em> serta rencana rotasi sebelum sertifikat utama kedaluwarsa.</li>
+<li>Uji jalur gagal: sertifikat yang tidak dikenal harus ditolak, bukan diterima dengan peringatan.</li>
+<li>Jangan mem-pin domain pihak ketiga yang tidak Anda kendalikan.</li>
+<li><code>badCertificateCallback</code> yang selalu mengembalikan <code>true</code> membatalkan manfaat TLS.</li>
 </ul>
-<h2 is-upgraded><strong>Referensi</strong></h2>
+<aside class="warning"><p><strong>Risiko operasional:</strong> pinning tanpa rencana rotasi dapat membuat seluruh pengguna kehilangan akses saat sertifikat berganti. Dokumentasikan masa berlaku, pemilik, dan prosedur pembaruan.</p></aside>
+<h2 is-upgraded>3. Otorisasi dan validasi di server</h2>
+<p>Kerentanan API yang paling sering terjadi bukanlah pemecahan kriptografi, melainkan otorisasi yang hilang. Setiap permintaan harus diperiksa terhadap identitas dan hak pengguna, termasuk akses ke objek tertentu (<em>Insecure Direct Object Reference</em>).</p>
 <ul>
-<li><a href="https://drive.google.com/file/d/1W9uSLC9wlf9fFudmCWFHTx9dan5SXII0/view?usp=sharing" target="_blank">Buku &#34;Flutter Cookbook, 100+ step-by-step recipes for building cross-platform, professional grade apps with Flutter 3.10.x and Dart 3.x - Second Edition&#34; oleh Simone Alessandria (2023)</a></li>
-<li><a href="https://drive.google.com/file/d/1hJbctx-_O3B6kUeG70bJD5xfbnsWwBXY/view?usp=sharing" target="_blank">Flutter for Beginners Second Edition</a></li>
-<li><a href="https://www.youtube.com/flutterdev" target="_blank">https://www.youtube.com/flutterdev</a> </li>
-<li><a href="https://github.com/PacktPublishing/Flutter-for-Beginners-Second-Edition" target="_blank">https://github.com/PacktPublishing/Flutter-for-Beginners-Second-Edition</a></li>
+<li>Validasi input di server; validasi di klien hanya untuk pengalaman pengguna.</li>
+<li>Terapkan <em>rate limiting</em>, <em>audit log</em>, dan <em>least privilege</em>.</li>
+<li>Jangan mengandalkan ID yang sulit ditebak, tombol yang disembunyikan, atau obfuscation sebagai kontrol keamanan.</li>
+<li>Kembalikan pesan error yang tidak membocorkan detail internal.</li>
 </ul>
+</google-codelab-step>
 
+<google-codelab-step label="Hardening build dan rantai pasok" duration="12">
+<h2 is-upgraded>1. Obfuscation dan artefak rilis</h2>
+<p>Build release perlu disiapkan agar lebih sulit dianalisis dan dimodifikasi. Flutter menyediakan obfuscation serta pemisahan informasi debug untuk mengurangi simbol yang mudah dibaca.</p>
+<pre><code language="bash" class="language-bash">flutter build appbundle --release \
+  --obfuscate \
+  --split-debug-info=build/symbols
 
-      </google-codelab-step>
-    
-  </google-codelab>
+flutter build apk --release \
+  --obfuscate \
+  --split-debug-info=build/symbols</code></pre>
+<ul>
+<li>Simpan folder simbol untuk membaca stack trace produksi.</li>
+<li>Obfuscation menyulitkan pembacaan simbol, tetapi bukan enkripsi dan bukan pengganti kontrol lain.</li>
+<li>Uji kembali build release setelah obfuscation untuk memastikan tidak ada fitur yang rusak.</li>
+<li>Platform Android juga menerapkan R8/ProGuard pada kode Java/Kotlin; tinjau aturan yang diperlukan.</li>
+<li>Jangan menandatangani build dengan kunci uji untuk distribusi nyata.</li>
+</ul>
+<h2 is-upgraded>2. Konfigurasi Android yang perlu ditinjau</h2>
+<ul>
+<li><code>android:debuggable</code> tidak aktif pada build release.</li>
+<li><code>android:allowBackup</code> dinonaktifkan atau dibatasi dengan aturan backup yang mengecualikan data sensitif.</li>
+<li>Permission yang diminta sesuai kebutuhan fitur dan dijelaskan kepada pengguna.</li>
+<li>Komponen <code>exported</code> ditinjau; jangan mengekspos komponen yang tidak perlu.</li>
+<li>Konfigurasi jaringan tidak mengizinkan cleartext atau CA yang tidak tepercaya.</li>
+</ul>
+<h2 is-upgraded>3. Dependensi dan rantai pasok</h2>
+<p>Dependensi adalah bagian dari permukaan serangan. Paket yang tidak terpelihara, versi yang usang, atau sumber yang tidak jelas dapat membawa risiko ke aplikasi dan pengguna.</p>
+<pre><code language="bash" class="language-bash">flutter pub outdated
+flutter pub deps --style=compact</code></pre>
+<ul>
+<li>Kunci versi dependensi dan tinjau perubahan saat memperbarui.</li>
+<li>Periksa lisensi, tingkat pemeliharaan, dan asal paket.</li>
+<li>Hindari paket yang tidak lagi dipelihara untuk fungsi keamanan.</li>
+<li>Integrasikan audit dependensi ke pipeline CI agar berkelanjutan.</li>
+<li>Catat keputusan mengganti atau mempertahankan dependensi beserta alasannya.</li>
+</ul>
+<aside class="special"><p><strong>Alat opsional:</strong> Anda dapat memindai APK milik sendiri menggunakan MobSF untuk memperoleh gambaran statis mengenai permission, komponen, dan string sensitif. Gunakan hasilnya sebagai bahan analisis, bukan sebagai vonis otomatis.</p></aside>
+</google-codelab-step>
 
-  <script src="../assets/codelab-elements/native-shim.js"></script>
-  <script src="../assets/codelab-elements/custom-elements.min.js"></script>
-  <script src="../assets/codelab-elements/prettify.js"></script>
-  <script src="../assets/codelab-elements/codelab-elements.js"></script>
-  <script src="//support.google.com/inapp/api.js"></script>
+<google-codelab-step label="Privacy, data minimization, dan kepatuhan" duration="10">
+<h2 is-upgraded>1. Prinsip privasi</h2>
+<p>Privasi berkaitan dengan data pribadi yang dikumpulkan, digunakan, disimpan, dan dibagikan. Prinsip utamanya adalah <em>data minimization</em>: kumpulkan hanya data yang benar-benar diperlukan untuk fungsi yang dijelaskan kepada pengguna, simpan selama diperlukan, lalu hapus secara aman.</p>
+<ul>
+<li><strong>Tujuan terbatas:</strong> data dikumpulkan untuk tujuan yang jelas dan sah.</li>
+<li><strong>Transparansi:</strong> pengguna memahami data apa yang dikumpulkan dan mengapa.</li>
+<li><strong>Persetujuan:</strong> sesuai konteks dan kebijakan yang berlaku.</li>
+<li><strong>Retensi:</strong> data tidak disimpan lebih lama dari yang diperlukan.</li>
+<li><strong>Keamanan:</strong> data dilindungi dengan kontrol yang sesuai tingkat sensitivitasnya.</li>
+</ul>
+<p>Di Indonesia, UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi mengatur kewajiban pengendali dan prosesor data. Selaraskan praktik aplikasi dengan ketentuan tersebut dan kebijakan institusi.</p>
+<h2 is-upgraded>2. Klasifikasi data</h2>
+<table>
+<thead>
+<tr><th>Klasifikasi</th><th>Contoh</th><th>Perlakuan</th></tr>
+</thead>
+<tbody>
+<tr><td>Publik</td><td>Katalog, pengumuman</td><td>Boleh di-cache biasa.</td></tr>
+<tr><td>Internal</td><td>Preferensi non-sensitif</td><td>Penyimpanan lokal terbatas.</td></tr>
+<tr><td>Konfidensial</td><td>Riwayat transaksi, data akademik</td><td>Terenkripsi, akses ketat, retensi jelas.</td></tr>
+<tr><td>Terbatas</td><td>Token, data kesehatan, kredensial</td><td>Secure storage, retensi pendek, audit akses.</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>3. Log, screenshot, dan clipboard</h2>
+<p>Kebocoran sering terjadi melalui saluran yang dianggap sepele. Log debug, tangkapan layar, notifikasi, dan clipboard dapat memuat data yang tidak seharusnya terlihat.</p>
+<pre><code language="dart" class="language-dart">import 'dart:developer' as developer;
+import 'package:flutter/foundation.dart';
 
+void logEvent(String event) {
+  if (kDebugMode) {
+    developer.log(event, name: 'app.debug');
+  }
+}</code></pre>
+<ul>
+<li>Jangan mencatat token, password, payload pribadi, atau URL bertanda tangan.</li>
+<li>Nonaktifkan logging verbose pada build release.</li>
+<li>Gunakan <code>FLAG_SECURE</code> pada Android atau kontrol setara untuk layar sensitif.</li>
+<li>Batasi penggunaan clipboard dan bersihkan nilai sensitif setelah digunakan.</li>
+<li>Samarkan data sebelum membagikan log atau screenshot kepada siapa pun, termasuk AI.</li>
+</ul>
+<aside class="warning"><p><strong>Jangan mengumpulkan "untuk berjaga-jaga".</strong> Data yang tidak diperlukan menambah risiko, biaya kepatuhan, dan beban operasional tanpa manfaat yang jelas.</p></aside>
+</google-codelab-step>
+
+<google-codelab-step label="Praktikum: security review dan hardening" duration="20">
+<h2 is-upgraded>1. Alur kerja review</h2>
+<ol>
+<li><strong>Inventaris:</strong> daftar aset, endpoint, data yang disimpan, dan permission.</li>
+<li><strong>Review statis:</strong> periksa kode, konfigurasi platform, manifest, dan dependensi.</li>
+<li><strong>Uji dinamis:</strong> jalankan build sendiri dan amati perilaku storage, jaringan, dan log.</li>
+<li><strong>Catat temuan:</strong> sertakan bukti, langkah reproduksi, dampak, dan tingkat risiko.</li>
+<li><strong>Hardening:</strong> perbaiki temuan prioritas tinggi terlebih dahulu.</li>
+<li><strong>Uji ulang:</strong> jalankan regresi dan pastikan perbaikan tidak menimbulkan masalah baru.</li>
+<li><strong>Perbarui risk register:</strong> catat status, risiko sisa, dan keputusan menerima risiko.</li>
+</ol>
+<h2 is-upgraded>2. Pemeriksaan awal yang dapat dilakukan</h2>
+<pre><code language="bash" class="language-bash">flutter analyze --fatal-infos
+flutter test
+
+# Cari indikasi nilai sensitif di kode (tinjau hasil secara manual)
+grep -RIn --exclude-dir=build --exclude-dir=.dart_tool \
+  -E "(api[_-]?key|secret|password|token)" lib
+
+# Periksa isi APK release milik sendiri
+unzip -l build/app/outputs/flutter-apk/app-release.apk</code></pre>
+<p>Hasil pencarian dapat berupa false positive, misalnya nama variabel atau dokumentasi. Setiap temuan harus diverifikasi pada konteks kode yang sebenarnya sebelum dimasukkan ke laporan.</p>
+<h2 is-upgraded>3. Format temuan</h2>
+<table>
+<thead>
+<tr><th>Field</th><th>Isi</th></tr>
+</thead>
+<tbody>
+<tr><td>ID</td><td><code>SEC-001</code></td></tr>
+<tr><td>Temuan</td><td>Token disimpan di <code>SharedPreferences</code>.</td></tr>
+<tr><td>Bukti</td><td>Lokasi file, nilai yang sudah disamarkan, langkah reproduksi.</td></tr>
+<tr><td>Dampak</td><td>Pencurian sesi pada perangkat yang di-root.</td></tr>
+<tr><td>Kemungkinan</td><td>Sedang.</td></tr>
+<tr><td>Severity</td><td>Tinggi.</td></tr>
+<tr><td>Mitigasi</td><td>Pindah ke secure storage, rotasi token, uji ulang.</td></tr>
+<tr><td>Status</td><td>Terbuka / diperbaiki / diterima.</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>4. Deliverable praktikum</h2>
+<pre><code language="text" class="language-text">15-week-15-secure-mobile-development/
+├── README.md
+├── docs/
+│   ├── threat-model.md
+│   ├── security-review.md
+│   └── risk-register.md
+└── screenshots/</code></pre>
+<ul>
+<li>Lakukan minimal tiga perbaikan nyata pada kode atau konfigurasi.</li>
+<li>Setiap perbaikan disertai bukti sebelum/sesudah dan cara verifikasi.</li>
+<li>Jika suatu risiko dipilih untuk diterima, jelaskan alasannya secara eksplisit.</li>
+<li>Jangan menyertakan token, kredensial, atau data pribadi pada dokumen dan tangkapan layar.</li>
+</ul>
+</google-codelab-step>
+
+<google-codelab-step label="AI Challenge: review keamanan dengan verifikasi" duration="10">
+<h2 is-upgraded>AI Prompt Challenge</h2>
+<p>Gunakan AI untuk melakukan review awal pada potongan kode yang telah disamarkan. Tujuannya bukan memperoleh jawaban final, melainkan memperoleh hipotesis yang dapat Anda uji.</p>
+<pre><code language="text" class="language-text">Peran: reviewer keamanan aplikasi mobile.
+Konteks: aplikasi Flutter, autentikasi JWT, Dio, penyimpanan lokal.
+Tugas: petakan potongan kode berikut ke OWASP Mobile Top 10 (2024).
+Untuk setiap temuan, berikan: kategori, alasan, dampak, bukti yang perlu diperiksa,
+dan langkah verifikasi. Tandai ketidakpastian. Jangan mengarang API atau perilaku paket.
+
+Kode (sudah disamarkan):
+[DAPATKAN_POTONGAN_KODE_RELEVAN]</code></pre>
+<aside class="warning"><p><strong>Sebelum mengirim prompt:</strong> hapus token, kredensial, data pribadi, URL privat, dan nama pengguna. Jangan mengunggah seluruh repositori jika hanya satu berkas yang relevan. Periksa kembali kebijakan penggunaan AI di kelas Anda.</p></aside>
+<h2 is-upgraded>AI Verification Checklist</h2>
+<ul>
+<li>Apakah temuan merujuk kode yang benar-benar ada pada versi saat ini?</li>
+<li>Apakah ada false positive akibat konteks yang tidak lengkap?</li>
+<li>Apakah ada false negative yang tidak disebutkan AI?</li>
+<li>Apakah rekomendasi masih berlaku untuk versi paket yang digunakan?</li>
+<li>Apakah perbaikan berpotensi menimbulkan risiko baru?</li>
+<li>Apakah tersedia test, bukti reproduksi, atau dokumentasi resmi yang mendukung?</li>
+</ul>
+<h2 is-upgraded>Refactoring Challenge</h2>
+<ol>
+<li>Pilih satu temuan berprioritas tinggi dari hasil review AI yang telah Anda verifikasi.</li>
+<li>Lakukan refactoring pada kode: perbaiki penyimpanan, redaksi log, atau konfigurasi jaringan.</li>
+<li>Tambahkan test atau bukti verifikasi yang menunjukkan perbaikan bekerja.</li>
+<li>Dokumentasikan prompt, konteks yang disamarkan, temuan AI, koreksi Anda, dan alasan keputusan akhir.</li>
+</ol>
+</google-codelab-step>
+
+<google-codelab-step label="Testing dan verifikasi keamanan" duration="10">
+<h2 is-upgraded>1. Desain yang dapat diuji</h2>
+<p>Keamanan yang tidak dapat diuji sulit dipertanggungjawabkan. Pisahkan akses penyimpanan dan sesi ke dalam abstraksi sehingga dapat diganti dengan implementasi palsu pada test.</p>
+<pre><code language="dart" class="language-dart">abstract interface class TokenStore {
+  Future&lt;void&gt; save(String access, String refresh);
+  Future&lt;String?&gt; readAccess();
+  Future&lt;void&gt; clear();
+}</code></pre>
+<pre><code language="dart" class="language-dart">class FakeTokenStore implements TokenStore {
+  String? _access;
+
+  @override
+  Future&lt;void&gt; save(String access, String refresh) async {
+    _access = access;
+  }
+
+  @override
+  Future&lt;String?&gt; readAccess() async =&gt; _access;
+
+  @override
+  Future&lt;void&gt; clear() async {
+    _access = null;
+  }
+}</code></pre>
+<h2 is-upgraded>2. Skenario pengujian</h2>
+<ul>
+<li><strong>Unit test:</strong> logika penyimpanan, pembersihan token, dan penanganan error.</li>
+<li><strong>Widget test:</strong> status login, sesi kedaluwarsa, dan penolakan akses.</li>
+<li><strong>Integration test:</strong> alur refresh, logout, dan kegagalan pinning pada build uji.</li>
+<li><strong>Uji negatif:</strong> input tidak valid, akses objek milik pengguna lain, token dicabut, dan respons 401/403.</li>
+<li><strong>Regresi:</strong> pastikan hardening tidak merusak alur utama aplikasi.</li>
+</ul>
+<pre><code language="dart" class="language-dart">test('logout menghapus token', () async {
+  final store = FakeTokenStore();
+  await store.save('access', 'refresh');
+  await store.clear();
+  expect(await store.readAccess(), isNull);
+});</code></pre>
+<aside class="special"><p><strong>Catatan:</strong> unit test tidak membuktikan keamanan perangkat. Uji secure storage dan pinning pada perangkat/emulator yang sah, dan jangan menggunakan kredensial produksi pada test otomatis.</p></aside>
+</google-codelab-step>
+
+<google-codelab-step label="Tugas, refleksi, dan referensi" duration="10">
+<h2 is-upgraded>Tugas minggu 15</h2>
+<p>Pada repository portofolio, buat folder <code>15-week-15-secure-mobile-development/</code> dengan isi berikut:</p>
+<ol>
+<li><code>README.md</code> yang menjelaskan tujuan, ruang lingkup, dan ringkasan hasil.</li>
+<li><code>docs/threat-model.md</code> berisi aset, ancaman, kontrol, dan tingkat risiko awal.</li>
+<li><code>docs/security-review.md</code> berisi temuan, bukti, dampak, mitigasi, dan status.</li>
+<li><code>docs/risk-register.md</code> berisi risiko sisa dan keputusan menerima risiko.</li>
+<li>Hardening nyata pada kode: secure storage, manajemen secrets, redaksi log, dan konfigurasi build/jaringan.</li>
+<li>Test atau bukti verifikasi untuk setiap perbaikan berprioritas tinggi.</li>
+<li><code>screenshots/</code> berisi bukti yang telah disamarkan.</li>
+</ol>
+<p>Jika layanan atau perangkat tertentu tidak tersedia, dokumentasikan alternatif yang digunakan beserta keterbatasannya. Jangan membuat bukti pengujian yang tidak benar-benar dilakukan.</p>
+<h2 is-upgraded>Mini Project / Industry Challenge</h2>
+<p>Sebagai tantangan terbuka, pilih satu skenario yang menyerupai pekerjaan nyata, misalnya aplikasi kampus, inventaris laboratorium, atau pemantauan kesehatan. Susun <em>security review</em> untuk skenario tersebut dengan batasan berikut:</p>
+<ul>
+<li>identifikasi tiga aset paling kritis dan ancaman yang relevan;</li>
+<li>tentukan dua kontrol yang wajib diterapkan dan dua risiko yang secara sadar diterima;</li>
+<li>usulkan rencana verifikasi yang dapat dijalankan dalam satu sprint;</li>
+<li>jelaskan trade-off antara keamanan, kegunaan, dan jadwal pengembangan.</li>
+</ul>
+<p>Keputusan akhir dan justifikasinya menjadi bagian dari penilaian, bukan sekadar daftar rekomendasi.</p>
+<h2 is-upgraded>Rubrik penilaian</h2>
+<table>
+<thead>
+<tr><th>Komponen</th><th>Indikator</th><th>Bobot</th></tr>
+</thead>
+<tbody>
+<tr><td>Analisis risiko</td><td>Threat model relevan, lengkap, dan terhubung ke aset nyata.</td><td>25%</td></tr>
+<tr><td>Kualitas temuan</td><td>Bukti, dampak, dan langkah reproduksi jelas.</td><td>25%</td></tr>
+<tr><td>Hardening</td><td>Perbaikan benar, aman, dan teruji.</td><td>25%</td></tr>
+<tr><td>Testing dan verifikasi</td><td>Uji negatif dan regresi memadai.</td><td>15%</td></tr>
+<tr><td>Dokumentasi dan refleksi</td><td>Keputusan teknis dijelaskan secara kritis.</td><td>10%</td></tr>
+</tbody>
+</table>
+<h2 is-upgraded>Refleksi</h2>
+<ul>
+<li>Risiko keamanan apa yang paling berdampak pada aplikasi Anda dan mengapa?</li>
+<li>Kontrol mana yang gagal atau belum ada, dan bagaimana Anda memprioritaskan perbaikannya?</li>
+<li>Bagian mana dari hasil AI yang Anda tolak setelah verifikasi, dan apa alasannya?</li>
+<li>Risiko sisa apa yang Anda terima, dan dengan justifikasi apa?</li>
+</ul>
+<h2 is-upgraded>Referensi pendukung</h2>
+<ul>
+<li><a href="../00-slides/Week_15_Secure_Mobile_Development.html" target="_blank">Slide Minggu 15: Secure Mobile Development (Indonesia)</a></li>
+<li><a href="https://owasp.org/www-project-mobile-top-10/" target="_blank">OWASP Mobile Top 10</a></li>
+<li><a href="https://mas.owasp.org/MASVS/" target="_blank">OWASP Mobile Application Security Verification Standard (MASVS)</a></li>
+<li><a href="https://mas.owasp.org/MASTG/" target="_blank">OWASP Mobile Application Security Testing Guide (MASTG)</a></li>
+<li><a href="https://docs.flutter.dev/security" target="_blank">Flutter: Security</a></li>
+<li><a href="https://pub.dev/packages/flutter_secure_storage" target="_blank">flutter_secure_storage</a></li>
+<li><a href="https://developer.android.com/privacy-and-security/security-config" target="_blank">Android: Network security configuration</a></li>
+<li><a href="https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022" target="_blank">UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</a></li>
+<li><a href="https://github.com/MobSF/Mobile-Security-Framework-MobSF" target="_blank">MobSF: Mobile Security Framework</a></li>
+</ul>
+</google-codelab-step>
+
+</google-codelab>
+<script src="../assets/codelab-elements/native-shim.js"></script>
+<script src="../assets/codelab-elements/custom-elements.min.js"></script>
+<script src="../assets/codelab-elements/prettify.js"></script>
+<script src="../assets/codelab-elements/codelab-elements.js"></script>
+<script src="//support.google.com/inapp/api.js"></script>
 </body>
 </html>
