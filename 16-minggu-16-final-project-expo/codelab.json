@@ -3,13 +3,12 @@
   "format": "html",
   "prefix": "https://storage.googleapis.com",
   "mainga": "UA-49880327-14",
-  "updated": "2025-11-24T14:14:02Z",
-  "id": "14-restful-api",
-  "duration": 215,
-  "title": "#14 | RESTful API",
+  "updated": "2026-12-07T05:33:44Z",
+  "id": "16-minggu-16-final-project-expo",
+  "duration": 160,
+  "title": "#16 | Final Project Expo dan Rubrik Penilaian",
   "authors": "Habibie Ed Dien",
-  "summary": "Mampu mendesain klien HTTP dan melakukan operasi CRUD (Create, Read, Update, Delete) data dengan web service",
-  "source": "1dfDxTdBfL-q0CsbcbSXNFuawDypMz5Jt-3YS3ZizJD8",
+  "summary": "Mendemonstrasikan final project dan menerapkan rubrik penilaian tim, individu, serta peer assessment yang transparan dan berbasis bukti.",
   "theme": "mobileflutter",
   "status": [
     "published"
@@ -22,5 +21,5 @@
   ],
   "feedback": "https://github.com/jti-polinema/flutter-codelab/issues",
   "ga": "G-H7507PFEJB",
-  "url": "14-restful-api"
+  "url": "16-minggu-16-final-project-expo"
 }
